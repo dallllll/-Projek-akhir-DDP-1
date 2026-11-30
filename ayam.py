@@ -1,0 +1,1 @@
+print("gw benci asrop")
