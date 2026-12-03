@@ -1,1 +1,0 @@
-print("gw benci asrop")
