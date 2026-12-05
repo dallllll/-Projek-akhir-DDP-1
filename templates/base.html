@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}StudyBuddy{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    {% if session.get("user_id") %}
+    <nav class="navbar">
+
+        <a class="logo" href="/">
+            StudyBuddy.
+        </a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+
+            {% if "/explore" in available_paths %}
+                <a href="/explore">Explore</a>
+            {% else %}
+                <span class="nav-disabled">Explore</span>
+            {% endif %}
+
+            {% if "/create" in available_paths %}
+                <a href="/create">Create Post</a>
+            {% else %}
+                <span class="nav-disabled">Create Post</span>
+            {% endif %}
+
+            <form action="{{ url_for('logout') }}" method="POST">
+                <input type="hidden" name="csrf_token"
+                       value="{{ session.get('logout_csrf') }}">
+
+                <button class="logout-button" type="submit">
+                    Logout
+                </button>
+            </form>
+        </div>
+
+    </nav>
+    {% endif %}
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        StudyBuddy Fasilkom UI — Proyek Akhir DDP 1
+    </footer>
+
+</body>
+</html>
