@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Login | StudyBuddy{% endblock %}
+
+{% block content %}
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <div class="brand">StudyBuddy.</div>
+
+        <p class="subtitle">
+            Fasilkom Universitas Indonesia
+        </p>
+
+        <h1>Welcome, Fasilkom!</h1>
+
+        <p>
+            Find your study partner,
+            achieve more together.
+        </p>
+
+        <a class="sso-button"
+           href="{{ url_for('auth.login') }}">
+            Sign in with SSO UI
+        </a>
+
+        <small>
+            Masuk menggunakan akun Universitas Indonesia
+        </small>
+
+    </div>
+
+</div>
+
+{% endblock %}
