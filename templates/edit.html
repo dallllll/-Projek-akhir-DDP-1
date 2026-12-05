@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Session | StudyBuddy{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>Edit Sesi Belajar</h1>
+
+    <div class="feature-card">
+
+        {% if error %}
+            <p style="color: red;">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ session['post_csrf'] }}">
+
+            <p>Mata Kuliah</p>
+
+            <input type="text"
+                   name="course"
+                   value="{{ study.course }}"
+                   maxlength="100"
+                   required>
+
+            <p>Jadwal Belajar</p>
+
+            <input type="datetime-local"
+                   name="schedule"
+                   value="{{ study.schedule }}"
+                   required>
+
+            <p>Mode Belajar</p>
+
+            <select name="mode" required>
+
+                <option value="Online"
+                    {% if study.mode == "Online" %}selected{% endif %}>
+                    Online
+                </option>
+
+                <option value="Offline"
+                    {% if study.mode == "Offline" %}selected{% endif %}>
+                    Offline
+                </option>
+
+            </select>
+
+            <p>Lokasi</p>
+
+            <select name="location">
+
+                <option value="">Pilih lokasi</option>
+
+                <option value="Fasilkom UI"
+                    {% if study.location == "Fasilkom UI" %}selected{% endif %}>
+                    Fasilkom UI
+                </option>
+
+                <option value="Perpustakaan UI"
+                    {% if study.location == "Perpustakaan UI" %}selected{% endif %}>
+                    Perpustakaan UI
+                </option>
+
+            </select>
+
+            <p>Kuota Peserta</p>
+
+            <input type="number"
+                   name="capacity"
+                   value="{{ study.capacity }}"
+                   min="2"
+                   max="20"
+                   required>
+
+            <p>Deskripsi</p>
+
+            <textarea name="description"
+                      maxlength="500"
+                      rows="5">{{ study.description }}</textarea>
+
+            <p>
+                <button class="button" type="submit">
+                    Simpan Perubahan
+                </button>
+
+                <a href="{{ url_for('posts.my_sessions') }}">
+                    Batal
+                </a>
+            </p>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
