@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}My Sessions | StudyBuddy{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>My Sessions</h1>
+
+    <p>Kelola semua sesi belajar yang kamu buat.</p>
+
+    <a class="button"
+       href="{{ url_for('posts.create_post') }}">
+        + Buat Sesi Baru
+    </a>
+
+    <br><br>
+
+    {% if sessions %}
+
+        <div class="feature-grid">
+
+            {% for study in sessions %}
+
+            <div class="feature-card">
+
+                <h2>{{ study.course }}</h2>
+
+                <p>Status: <strong>{{ study.status }}</strong></p>
+
+                <p>
+                    Jadwal:
+                    {{ study.schedule | replace('T', ' ') }}
+                </p>
+
+                <p>Mode: {{ study.mode }}</p>
+
+                <p>Lokasi: {{ study.location }}</p>
+
+                <p>
+                    Peserta:
+                    {{ study.participant_count }}
+                    / {{ study.capacity }}
+                </p>
+
+                <p>{{ study.description }}</p>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+
+                    <a class="button"
+                       href="{{ url_for('posts.edit_post', session_id=study.id) }}">
+                        Edit
+                    </a>
+
+                    <form method="POST"
+                          action="{{ url_for('posts.toggle_post', session_id=study.id) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ session['post_csrf'] }}">
+
+                        <button class="button" type="submit"
+                                style="background: #ca8a04;">
+
+                            {% if study.status == "Open" %}
+                                Close
+                            {% else %}
+                                Open
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+                    <form method="POST"
+                          action="{{ url_for('posts.delete_post', session_id=study.id) }}"
+                          onsubmit="return confirm('Yakin ingin menghapus sesi ini?')">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ session['post_csrf'] }}">
+
+                        <button class="logout-button"
+                                type="submit">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="feature-card">
+
+            <h2>Belum ada sesi belajar</h2>
+
+            <p>Buat sesi belajar pertamamu sekarang!</p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

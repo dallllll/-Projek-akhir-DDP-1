@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>{% block title %}StudyBuddy{% endblock %}</title>
 
@@ -13,6 +14,7 @@
 <body>
 
     {% if session.get("user_id") %}
+
     <nav class="navbar">
 
         <a class="logo" href="/">
@@ -20,6 +22,7 @@
         </a>
 
         <div class="nav-links">
+
             <a href="/">Home</a>
 
             {% if "/explore" in available_paths %}
@@ -34,17 +37,27 @@
                 <span class="nav-disabled">Create Post</span>
             {% endif %}
 
-            <form action="{{ url_for('logout') }}" method="POST">
-                <input type="hidden" name="csrf_token"
+            {% if "/my-sessions" in available_paths %}
+                <a href="/my-sessions">My Sessions</a>
+            {% endif %}
+
+            <form action="{{ url_for('logout') }}"
+                  method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
                        value="{{ session.get('logout_csrf') }}">
 
                 <button class="logout-button" type="submit">
                     Logout
                 </button>
+
             </form>
+
         </div>
 
     </nav>
+
     {% endif %}
 
     <main>
