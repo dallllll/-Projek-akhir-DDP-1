@@ -7,6 +7,7 @@ from flask import redirect, url_for, request, abort
 from database import init_db
 from auth import auth
 from posts import posts_bp
+from explore import explore_bp
 
 app = Flask(__name__)
 
@@ -21,6 +22,7 @@ app.config["SESSION_COOKIE_SECURE"] = (
 
 app.register_blueprint(auth)
 app.register_blueprint(posts_bp)
+app.register_blueprint(explore_bp)
 
 init_db()
 
@@ -67,4 +69,4 @@ def logout():
 
 
 if __name__ == "__main__":
-    app.run()   
+    app.run()
