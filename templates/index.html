@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Home | StudyBuddy{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <section class="hero">
+
+        <p class="hero-label">
+            FASILKOM UNIVERSITAS INDONESIA
+        </p>
+
+        <h1>Study together, grow together.</h1>
+
+        <p>
+            Temukan teman belajar dan capai tujuan
+            akademikmu bersama.
+        </p>
+
+        <p>Selamat datang, {{ username }}!</p>
+
+    </section>
+
+    <h2>Mulai Belajar</h2>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+
+            <h2>Cari Partner</h2>
+
+            <p>
+                Temukan sesi belajar berdasarkan
+                mata kuliah yang kamu inginkan.
+            </p>
+
+            {% if "/explore" in available_paths %}
+                <a class="button" href="/explore">
+                    Explore
+                </a>
+            {% else %}
+                <span class="nav-disabled">
+                    Sedang dikembangkan
+                </span>
+            {% endif %}
+
+        </div>
+
+        <div class="feature-card">
+
+            <h2>Buat Sesi Belajar</h2>
+
+            <p>
+                Buat ajakan belajar dan temukan
+                mahasiswa yang ingin belajar bersama.
+            </p>
+
+            {% if "/create" in available_paths %}
+                <a class="button" href="/create">
+                    Create Post
+                </a>
+            {% else %}
+                <span class="nav-disabled">
+                    Sedang dikembangkan
+                </span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

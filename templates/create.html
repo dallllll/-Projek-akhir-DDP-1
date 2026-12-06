@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Create Post | StudyBuddy{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>Buat Sesi Belajar</h1>
+
+    <div class="feature-card">
+
+        {% if error %}
+            <p style="color: red;">{{ error }}</p>
+        {% endif %}
+
+        {% if success %}
+            <p style="color: green;">
+                Sesi belajar berhasil dibuat!
+            </p>
+        {% endif %}
+
+        <form method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ session['post_csrf'] }}">
+
+            <p>Mata Kuliah</p>
+            <input type="text"
+                   name="course"
+                   placeholder="Contoh: Kalkulus"
+                   maxlength="100"
+                   required>
+
+            <p>Jadwal Belajar</p>
+            <input type="datetime-local"
+                   name="schedule"
+                   required>
+
+            <p>Mode Belajar</p>
+            <select name="mode" required>
+                <option value="Online">Online</option>
+                <option value="Offline">Offline</option>
+            </select>
+
+            <p>Lokasi (untuk sesi offline)</p>
+            <select name="location">
+                <option value="">Pilih lokasi</option>
+                <option value="Fasilkom UI">Fasilkom UI</option>
+                <option value="Perpustakaan UI">Perpustakaan UI</option>
+            </select>
+
+            <p>Kuota Peserta (termasuk pembuat)</p>
+            <input type="number"
+                   name="capacity"
+                   min="2"
+                   max="20"
+                   required>
+
+            <p>Deskripsi</p>
+            <textarea name="description"
+                      maxlength="500"
+                      placeholder="Jelaskan rencana belajar tanpa informasi kontak pribadi."
+                      rows="5"></textarea>
+
+            <p>
+                <button class="button" type="submit">
+                    Buat Sesi Belajar
+                </button>
+            </p>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
