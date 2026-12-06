@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}
+Explore | StudyBuddy
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .explore-alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+    }
+
+    .explore-alert-success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .explore-alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .explore-input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font: inherit;
+    }
+
+    .explore-progress {
+        width: 100%;
+        height: 12px;
+        accent-color: #6941c6;
+    }
+
+    .explore-status-green {
+        color: #166534;
+    }
+
+    .explore-status-red {
+        color: #dc2626;
+    }
+
+    .explore-status-purple {
+        color: #6941c6;
+    }
+
+    .explore-leave {
+        background: #dc2626;
+        border: none;
+        cursor: pointer;
+    }
+
+    .explore-disabled {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        background: #ddd;
+        color: #777;
+        cursor: not-allowed;
+    }
+
+    .explore-description {
+        overflow-wrap: anywhere;
+    }
+
+    .explore-reset {
+        margin-left: 15px;
+    }
+</style>
+
+
+<div class="container">
+
+    <h1>Explore Study Sessions</h1>
+
+    <p>
+        Temukan teman belajar sesuai mata kuliah
+        dan mode belajar yang kamu inginkan.
+    </p>
+
+
+    <!-- Notifikasi -->
+
+    {% with messages = get_flashed_messages(
+        with_categories=true
+    ) %}
+
+        {% for category, message in messages %}
+
+            {% if category == "success" %}
+
+                <div class="explore-alert explore-alert-success">
+                    {{ message }}
+                </div>
+
+            {% else %}
+
+                <div class="explore-alert explore-alert-error">
+                    {{ message }}
+                </div>
+
+            {% endif %}
+
+        {% endfor %}
+
+    {% endwith %}
+
+
+    <!-- Search dan Filter -->
+
+    <div class="feature-card">
+
+        <form method="GET"
+              action="{{ url_for('explore.explore') }}">
+
+            <label for="search">
+                Cari Mata Kuliah
+            </label>
+
+            <input
+                type="text"
+                id="search"
+                name="search"
+                class="explore-input"
+                placeholder="Contoh: Kalkulus"
+                value="{{ search }}"
+            >
+
+            <label for="mode">
+                Mode Belajar
+            </label>
+
+            <select
+                id="mode"
+                name="mode"
+                class="explore-input"
+            >
+
+                <option value="">
+                    Semua Mode
+                </option>
+
+                <option value="Online"
+                    {% if mode == "Online" %}
+                        selected
+                    {% endif %}>
+                    Online
+                </option>
+
+                <option value="Offline"
+                    {% if mode == "Offline" %}
+                        selected
+                    {% endif %}>
+                    Offline
+                </option>
+
+            </select>
+
+            <button type="submit" class="button">
+                Cari Sesi
+            </button>
+
+            <a href="{{ url_for('explore.explore') }}"
+               class="explore-reset">
+                Reset Filter
+            </a>
+
+        </form>
+
+    </div>
+
+
+    <!-- Daftar sesi belajar -->
+
+    <h2>Sesi Belajar</h2>
+
+    <p>{{ studies|length }} sesi ditemukan</p>
+
+    <div class="feature-grid">
+
+        {% for study in studies %}
+
+        <div class="feature-card">
+
+            <h2>{{ study.course }}</h2>
+
+            <p>
+                Mode:
+                <strong>{{ study.mode }}</strong>
+            </p>
+
+            <p>Jadwal: {{ study.schedule }}</p>
+
+            <p>Lokasi: {{ study.location }}</p>
+
+            <p>
+                Peserta:
+                <strong>
+                    {{ study.participant_count }}
+                    / {{ study.capacity }}
+                </strong>
+            </p>
+
+
+            <!-- Indikator kapasitas -->
+
+            <progress
+                class="explore-progress"
+                value="{{ study.participant_count }}"
+                max="{{ study.capacity }}"
+                aria-label="Kapasitas peserta">
+            </progress>
+
+            <p class="explore-description">
+                {{ study.description }}
+            </p>
+
+
+            <!-- Status sesi -->
+
+            {% if study.status != "Open" %}
+
+                <p class="explore-status-red">
+                    Sesi Ditutup
+                </p>
+
+            {% elif study.participant_count >= study.capacity %}
+
+                <p class="explore-status-red">
+                    Sesi Penuh
+                </p>
+
+            {% else %}
+
+                <p class="explore-status-green">
+                    Tersedia
+                </p>
+
+            {% endif %}
+
+
+            <!-- Tombol berdasarkan kondisi pengguna -->
+
+            {% if study.creator_id == session["user_id"] %}
+
+                <p class="explore-status-purple">
+                    <strong>Sesi Milikmu</strong>
+                </p>
+
+                <a href="{{ url_for('posts.my_sessions') }}"
+                   class="button">
+                    Kelola Sesi
+                </a>
+
+
+            {% elif study.is_joined %}
+
+                <p class="explore-status-green">
+                    Kamu sudah bergabung.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'explore.leave_session',
+                          session_id=study.id
+                      ) }}">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ session['explore_csrf'] }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="button explore-leave"
+                    >
+                        Leave Session
+                    </button>
+
+                </form>
+
+
+            {% elif study.status == "Open"
+                and study.participant_count < study.capacity %}
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'explore.join_session',
+                          session_id=study.id
+                      ) }}">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ session['explore_csrf'] }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="button"
+                    >
+                        Join Session
+                    </button>
+
+                </form>
+
+
+            {% else %}
+
+                <button
+                    type="button"
+                    class="explore-disabled"
+                    disabled
+                >
+                    Tidak Tersedia
+                </button>
+
+            {% endif %}
+
+        </div>
+
+        {% else %}
+
+        <div class="feature-card">
+
+            <h3>Tidak ada sesi ditemukan</h3>
+
+            <p>
+                Coba gunakan kata kunci atau mode
+                belajar yang berbeda.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
