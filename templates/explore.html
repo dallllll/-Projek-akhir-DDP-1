@@ -26,37 +26,6 @@ Explore | StudyBuddy
     </section>
 
 
-    <!-- NOTIFICATIONS -->
-
-    {% with messages = get_flashed_messages(
-        with_categories=true
-    ) %}
-
-        {% for category, message in messages %}
-
-            {% if category == "success" %}
-
-                <div class="explore-alert
-                            explore-alert-success"
-                     role="status">
-                    {{ message }}
-                </div>
-
-            {% else %}
-
-                <div class="explore-alert
-                            explore-alert-error"
-                     role="alert">
-                    {{ message }}
-                </div>
-
-            {% endif %}
-
-        {% endfor %}
-
-    {% endwith %}
-
-
     <!-- SEARCH AND FILTER -->
 
     <section class="explore-filter">
@@ -294,13 +263,13 @@ Explore | StudyBuddy
                         href="{{ url_for('posts.my_sessions') }}"
                         class="button"
                     >
-                        Kelola Sesi →
+                        Kelola Sesi &rarr;
                     </a>
 
 
                 {% elif study.is_joined %}
 
-                    <p>✓ Kamu sudah bergabung.</p>
+                    <p>&#10003; Kamu sudah bergabung.</p>
 
                     <form
                         method="POST"
@@ -308,6 +277,11 @@ Explore | StudyBuddy
                             'explore.leave_session',
                             session_id=study.id
                         ) }}"
+                        data-confirm-title="Keluar dari sesi belajar?"
+                        data-confirm-course="{{ study.course }}"
+                        data-confirm-message="Kamu akan keluar dari daftar peserta sesi ini."
+                        data-confirm-label="Keluar dari Sesi"
+                        onsubmit="return window.studyBuddyConfirm ? window.studyBuddyConfirm(event) : window.confirm(this.dataset.confirmMessage)"
                     >
 
                         <input
@@ -347,7 +321,7 @@ Explore | StudyBuddy
                             type="submit"
                             class="button"
                         >
-                            Join Session →
+                            Join Session &rarr;
                         </button>
 
                     </form>

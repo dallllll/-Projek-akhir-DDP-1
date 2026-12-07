@@ -1,0 +1,316 @@
+/* =========================
+   THEME SWITCH BUTTON
+========================= */
+
+.theme-toggle {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.theme-toggle:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.theme-toggle svg {
+    width: 21px;
+    height: 21px;
+}
+
+.theme-toggle-floating {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 200;
+}
+
+
+/* =========================
+   DARK MODE VARIABLES
+========================= */
+
+html[data-theme="dark"] {
+
+    color-scheme: dark;
+
+    --primary: #b39af7;
+    --primary-dark: #5530a8;
+    --primary-light: #33264d;
+    --background: #111118;
+    --surface: #1c1c27;
+    --text: #f1eff8;
+    --muted: #aaa6bb;
+    --border: #343442;
+    --success: #86efac;
+    --danger: #fca5a5;
+    --shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+}
+
+
+/* =========================
+   GLOBAL ELEMENTS
+========================= */
+
+html[data-theme="dark"] body {
+    background: var(--background);
+    color: var(--text);
+}
+
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .sidebar {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .brand-name {
+    color: var(--text);
+}
+
+html[data-theme="dark"] .brand-icon {
+    background: #6941c6;
+    color: white;
+}
+
+html[data-theme="dark"] .nav-item:hover,
+html[data-theme="dark"] .nav-item.active {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .sidebar-info {
+    background: #242431;
+}
+
+html[data-theme="dark"] .menu-button {
+    background: var(--surface);
+    color: var(--text);
+}
+
+
+/* =========================
+   CARDS AND CONTAINERS
+========================= */
+
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .session-card,
+html[data-theme="dark"] .my-session-card,
+html[data-theme="dark"] .post-form-card,
+html[data-theme="dark"] .post-tips,
+html[data-theme="dark"] .explore-filter,
+html[data-theme="dark"] .explore-empty,
+html[data-theme="dark"] .my-session-empty,
+html[data-theme="dark"] .how-section,
+html[data-theme="dark"] .login-card {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .feature-card:hover,
+html[data-theme="dark"] .session-card:hover {
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+}
+
+
+/* =========================
+   INPUTS AND FORMS
+========================= */
+
+html[data-theme="dark"] input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background: #15151e;
+    color: var(--text);
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #8e899e;
+}
+
+html[data-theme="dark"] select option {
+    background: #1c1c27;
+    color: var(--text);
+}
+
+
+/* =========================
+   BUTTONS
+========================= */
+
+html[data-theme="dark"] .button,
+html[data-theme="dark"] .btn {
+    background: #6941c6;
+    color: white;
+}
+
+html[data-theme="dark"] .button:hover,
+html[data-theme="dark"] .btn:hover {
+    background: #8053db;
+}
+
+html[data-theme="dark"] .button-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .button-secondary:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .logout-button,
+html[data-theme="dark"] .button-danger,
+html[data-theme="dark"] .leave-button {
+    background: #422329;
+    color: #fca5a5;
+}
+
+html[data-theme="dark"] .logout-button:hover,
+html[data-theme="dark"] .button-danger:hover,
+html[data-theme="dark"] .leave-button:hover {
+    background: #593039;
+}
+
+html[data-theme="dark"] .button-warning {
+    background: #45351c;
+    color: #fcd34d;
+}
+
+html[data-theme="dark"] .button-success {
+    background: #193c2c;
+    color: #86efac;
+}
+
+html[data-theme="dark"] .session-disabled {
+    background: #343442;
+    color: #aaa6bb;
+}
+
+
+/* =========================
+   LOGIN AND HOMEPAGE
+========================= */
+
+html[data-theme="dark"] .login-layout,
+html[data-theme="dark"] .login-panel {
+    background: var(--surface);
+    color: var(--text);
+}
+
+html[data-theme="dark"] .login-panel p,
+html[data-theme="dark"] .home-caption,
+html[data-theme="dark"] .how-item p {
+    color: var(--muted);
+}
+
+html[data-theme="dark"] .login-symbol,
+html[data-theme="dark"] .quick-icon,
+html[data-theme="dark"] .how-number {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .home-eyebrow,
+html[data-theme="dark"] .quick-link {
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .login-secure {
+    color: var(--success);
+}
+
+html[data-theme="dark"] .login-visual,
+html[data-theme="dark"] .home-hero {
+    background: linear-gradient(
+        135deg,
+        #39206d,
+        #6941c6
+    );
+}
+
+
+/* =========================
+   BADGES AND ALERTS
+========================= */
+
+html[data-theme="dark"] .badge-available,
+html[data-theme="dark"] .post-alert-success,
+html[data-theme="dark"] .explore-alert-success {
+    background: #193c2c;
+    color: #86efac;
+}
+
+html[data-theme="dark"] .badge-closed,
+html[data-theme="dark"] .badge-full,
+html[data-theme="dark"] .post-alert-error,
+html[data-theme="dark"] .explore-alert-error {
+    background: #422329;
+    color: #fca5a5;
+}
+
+html[data-theme="dark"] .badge-mode,
+html[data-theme="dark"] .badge-owner,
+html[data-theme="dark"] .post-info {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+
+/* =========================
+   PROGRESS BAR
+========================= */
+
+html[data-theme="dark"] .session-progress {
+    background: #343442;
+}
+
+html[data-theme="dark"] .session-progress::-webkit-progress-bar {
+    background: #343442;
+}
+
+html[data-theme="dark"] .session-progress::-webkit-progress-value {
+    background: #9c7af0;
+}
+
+html[data-theme="dark"] .session-progress::-moz-progress-bar {
+    background: #9c7af0;
+}
+
+
+/* =========================
+   SMOOTH THEME TRANSITION
+========================= */
+
+body,
+.topbar,
+.sidebar,
+.feature-card,
+.session-card,
+.my-session-card,
+.post-form-card,
+.post-tips,
+.explore-filter,
+.login-panel {
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+    }
+}

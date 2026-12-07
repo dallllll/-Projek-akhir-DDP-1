@@ -222,6 +222,12 @@ def leave_session(session_id):
 
     check_csrf()
 
+    return_target = (
+        url_for("posts.my_sessions", tab="joined")
+        if request.form.get("return_to") == "my-sessions"
+        else url_for("explore.explore")
+    )
+
     user_id = session["user_id"]
 
     with closing(get_db()) as conn:
@@ -249,7 +255,7 @@ def leave_session(session_id):
                     "dari sesinya sendiri.",
                     "error"
                 )
-                return redirect(url_for("explore.explore"))
+                return redirect(return_target)
 
             # Menghapus pengguna dari daftar peserta
             result = conn.execute(
@@ -266,11 +272,11 @@ def leave_session(session_id):
                     "Kamu belum bergabung dalam sesi ini.",
                     "error"
                 )
-                return redirect(url_for("explore.explore"))
+                return redirect(return_target)
 
     flash(
         "Berhasil keluar dari sesi belajar.",
         "success"
     )
 
-    return redirect(url_for("explore.explore"))
+    return redirect(return_target)

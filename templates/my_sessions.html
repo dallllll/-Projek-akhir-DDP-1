@@ -6,7 +6,7 @@ My Sessions | StudyBuddy
 
 {% block content %}
 
-{% set session_list = studies if studies is defined else sessions %}
+{% set session_list = joined_sessions if active_tab == "joined" else created_sessions %}
 
 <div class="container">
 
@@ -21,7 +21,7 @@ My Sessions | StudyBuddy
             <h1>My Sessions</h1>
 
             <p>
-                Kelola seluruh sesi belajar yang kamu buat.
+                Kelola sesi belajar yang kamu buat dan ikuti.
             </p>
 
         </div>
@@ -32,6 +32,19 @@ My Sessions | StudyBuddy
 
     </section>
 
+
+    <nav class="my-session-tabs" aria-label="Kategori sesi">
+        <a href="{{ url_for('posts.my_sessions', tab='created') }}"
+           class="my-session-tab{% if active_tab == 'created' %} active{% endif %}"
+           {% if active_tab == 'created' %}aria-current="page"{% endif %}>
+            Created <span>{{ created_sessions|length }}</span>
+        </a>
+        <a href="{{ url_for('posts.my_sessions', tab='joined') }}"
+           class="my-session-tab{% if active_tab == 'joined' %} active{% endif %}"
+           {% if active_tab == 'joined' %}aria-current="page"{% endif %}>
+            Joined <span>{{ joined_sessions|length }}</span>
+        </a>
+    </nav>
 
     <div class="my-session-grid">
 
@@ -130,6 +143,19 @@ My Sessions | StudyBuddy
 
             <div class="my-session-actions">
 
+                {% if active_tab == "joined" %}
+                <form method="POST"
+                      action="{{ url_for('explore.leave_session', session_id=study.id) }}"
+                      data-confirm-title="Keluar dari sesi belajar?"
+                      data-confirm-course="{{ study.course }}"
+                      data-confirm-message="Kamu akan keluar dari daftar peserta sesi ini."
+                      data-confirm-label="Keluar dari Sesi"
+                      onsubmit="return window.studyBuddyConfirm ? window.studyBuddyConfirm(event) : window.confirm(this.dataset.confirmMessage)">
+                    <input type="hidden" name="csrf_token" value="{{ session['explore_csrf'] }}">
+                    <input type="hidden" name="return_to" value="my-sessions">
+                    <button type="submit" class="button-danger">Leave Session</button>
+                </form>
+                {% else %}
                 <!-- EDIT -->
 
                 <a
@@ -190,9 +216,11 @@ My Sessions | StudyBuddy
                         'posts.delete_post',
                         session_id=study.id
                     ) }}"
-                    onsubmit="return confirm(
-                        'Yakin ingin menghapus sesi belajar ini?'
-                    );"
+                    data-confirm-title="Hapus sesi belajar?"
+                    data-confirm-course="{{ study.course }}"
+                    data-confirm-message="Sesi dan data keanggotaannya akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan."
+                    data-confirm-label="Hapus Sesi"
+                    onsubmit="return window.studyBuddyConfirm ? window.studyBuddyConfirm(event) : window.confirm(this.dataset.confirmMessage)"
                 >
 
                     <input
@@ -209,6 +237,7 @@ My Sessions | StudyBuddy
                     </button>
 
                 </form>
+                {% endif %}
 
             </div>
 
@@ -234,15 +263,15 @@ My Sessions | StudyBuddy
 
             </div>
 
-            <h2>Belum ada sesi belajar</h2>
-
-            <p>
-                Mulai dengan membuat sesi belajar pertamamu.
-            </p>
-
-            <a href="/create" class="button">
-                + Create First Session
-            </a>
+            {% if active_tab == "joined" %}
+                <h2>Belum mengikuti sesi belajar</h2>
+                <p>Temukan sesi belajar yang sesuai dengan kebutuhanmu.</p>
+                <a href="{{ url_for('explore.explore') }}" class="button">Explore Sessions</a>
+            {% else %}
+                <h2>Belum ada sesi belajar</h2>
+                <p>Mulai dengan membuat sesi belajar pertamamu.</p>
+                <a href="/create" class="button">+ Create First Session</a>
+            {% endif %}
 
         </div>
 
