@@ -170,14 +170,16 @@ Edit Session | StudyBuddy
                 <div class="form-group">
 
                     <label for="description">
-                        Deskripsi
+                        Deskripsi dan Koordinasi
                     </label>
 
                     <textarea
                         id="description"
                         name="description"
                         maxlength="500"
+                        placeholder="Contoh: Latihan integral. Koordinasi melalui forum diskusi kelas di EMAS."
                     >{{ request.form.get('description', study.description or '') }}</textarea>
+                    <p class="form-hint">Sertakan materi dan kanal koordinasi resmi kelas. Jangan tulis nomor HP, email pribadi, ID media sosial, atau tautan grup pribadi.</p>
 
                 </div>
 

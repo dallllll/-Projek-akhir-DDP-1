@@ -41,6 +41,13 @@ def init_db():
                 REFERENCES study_sessions(id) ON DELETE CASCADE,
             FOREIGN KEY (user_id) REFERENCES users(id)
         );
+
+        CREATE TABLE IF NOT EXISTS user_profiles (
+            user_id INTEGER PRIMARY KEY,
+            display_name TEXT NOT NULL DEFAULT '',
+            share_name INTEGER NOT NULL DEFAULT 0 CHECK(share_name IN (0, 1)),
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
     """)
 
     conn.commit()

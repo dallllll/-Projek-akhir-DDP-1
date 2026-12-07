@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Profile | StudyBuddy{% endblock %}
+{% block content %}
+<div class="container">
+    <section class="post-heading">
+        <div>
+            <span class="post-eyebrow">YOUR ACCOUNT</span>
+            <h1>Profile</h1>
+            <p>Kelola nama akun dan privasi profilmu.</p>
+        </div>
+        <a href="{{ url_for('posts.my_sessions') }}" class="button-secondary">My Sessions</a>
+    </section>
+    <div class="feature-card" style="max-width: 640px; margin: 0 auto;">
+        <h2>{{ display_name or 'Akun StudyBuddy' }}</h2>
+        <p class="form-hint">Terhubung dengan SSO UI</p>
+        <p><strong>Username SSO (hanya untukmu):</strong> {{ account.username }}</p>
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ session['post_csrf'] }}">
+            <p><label for="display_name">Nama akun</label></p>
+            <input type="text" id="display_name" name="display_name"
+                   maxlength="24" value="{{ display_name }}"
+                   placeholder="Contoh: Bintang" autocomplete="off">
+            <p class="form-hint">Opsional. Gunakan nama panggilan, bukan username SSO, nama lengkap, atau kontak pribadi.</p>
+            <div style="margin: 18px 0;">
+                <label style="display: flex; gap: 10px; align-items: flex-start;">
+                    <input type="checkbox" name="share_name" value="1"
+                           style="width: auto; flex: 0 0 auto; margin-top: 4px;"
+                           {% if share_name %}checked{% endif %}>
+                    <span>Tampilkan nama akun kepada pembuat sesi yang aku ikuti.</span>
+                </label>
+                <p class="form-hint">Jika tidak dicentang, pembuat sesi hanya melihat peserta anonim. Pilihan ini berlaku untuk semua sesi yang kamu ikuti dan dapat diubah kapan saja.</p>
+            </div>
+            <button class="button" type="submit">Save Profile</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

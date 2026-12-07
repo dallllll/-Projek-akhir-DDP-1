@@ -195,6 +195,20 @@ def my_sessions():
             """,
             (user_id, user_id)
         ).fetchall()
+        # Only the creator can read the roster for their own sessions.
+        rosters = {study["id"]: [] for study in created_sessions}
+        for member in conn.execute("""
+            SELECT p.session_id, a.display_name
+            FROM participants p
+            JOIN study_sessions s ON s.id = p.session_id
+            LEFT JOIN user_profiles a
+              ON a.user_id = p.user_id AND a.share_name = 1
+            WHERE s.creator_id = ? AND p.user_id != s.creator_id
+            ORDER BY p.session_id, p.user_id
+        """, (user_id,)):
+            if member["session_id"] in rosters:
+                rosters[member["session_id"]].append(member["display_name"])
+
     finally:
         conn.close()
 
@@ -203,8 +217,65 @@ def my_sessions():
         sessions=created_sessions,
         created_sessions=created_sessions,
         joined_sessions=joined_sessions,
-        active_tab=active_tab
+        active_tab=active_tab,
+        rosters=rosters
     )
+
+
+@posts_bp.route("/profile", methods=["GET", "POST"])
+def profile():
+    if "user_id" not in session:
+        return redirect(url_for("home"))
+
+    prepare_csrf()
+    user_id = session["user_id"]
+    error = None
+    conn = get_db()
+    try:
+        account = conn.execute(
+            "SELECT username FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+        if account is None:
+            abort(403)
+
+        profile_data = conn.execute("""
+            SELECT display_name, share_name
+            FROM user_profiles WHERE user_id = ?
+        """, (user_id,)).fetchone()
+        display_name = profile_data["display_name"] if profile_data else ""
+        share_name = bool(profile_data["share_name"]) if profile_data else False
+
+        if request.method == "POST":
+            check_csrf()
+            display_name = request.form.get("display_name", "").strip()
+            share_name = request.form.get("share_name") == "1"
+
+            if display_name and (
+                len(display_name) > 24
+                or not all(char.isalpha() or char in " -" for char in display_name)
+                or not any(char.isalpha() for char in display_name)
+            ):
+                error = "Nama akun maksimal 24 karakter, hanya huruf, spasi, dan tanda hubung."
+            elif share_name and not display_name:
+                error = "Isi nama akun terlebih dahulu jika ingin membagikannya."
+            else:
+                with conn:
+                    conn.execute("""
+                        INSERT INTO user_profiles (user_id, display_name, share_name)
+                        VALUES (?, ?, ?)
+                        ON CONFLICT(user_id) DO UPDATE SET
+                            display_name = excluded.display_name,
+                            share_name = excluded.share_name
+                    """, (user_id, display_name, int(share_name)))
+                flash("Profil berhasil diperbarui.", "success")
+                return redirect(url_for("posts.profile"))
+
+        return render_template(
+            "profile.html", account=account, display_name=display_name,
+            share_name=share_name, error=error
+        )
+    finally:
+        conn.close()
 
 
 @posts_bp.route("/edit/<int:session_id>",

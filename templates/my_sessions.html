@@ -1,10 +1,27 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}
 My Sessions | StudyBuddy
 {% endblock %}
 
 {% block content %}
+<style>
+    .participant-panel {
+        border: 1px solid currentColor;
+        border-color: color-mix(in srgb, currentColor 20%, transparent);
+        border-radius: 12px;
+        padding: 12px;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+    }
+    .participant-panel summary { cursor: pointer; }
+    .participant-panel form { display: grid; gap: 8px; margin-top: 12px; }
+    .participant-panel input { box-sizing: border-box; width: 100%; min-width: 0; }
+    .participant-panel .form-hint { margin: 10px 0; }
+    .participant-list { list-style: none; padding: 0; margin: 12px 0 0; }
+    .participant-list li { display: flex; flex-wrap: wrap; align-items: center;
+        justify-content: space-between; gap: 8px; padding: 7px 0; }
+</style>
 
 {% set session_list = joined_sessions if active_tab == "joined" else created_sessions %}
 
@@ -26,9 +43,10 @@ My Sessions | StudyBuddy
 
         </div>
 
-        <a href="/create" class="button">
-            + New Session
-        </a>
+        <div class="my-session-actions">
+            <a href="{{ url_for('posts.profile') }}" class="button-secondary">Profile</a>
+            <a href="/create" class="button">+ New Session</a>
+        </div>
 
     </section>
 
@@ -140,6 +158,22 @@ My Sessions | StudyBuddy
                 {{ study.description or '' }}
             </p>
 
+
+            {% if active_tab == "created" %}
+            <details class="participant-panel">
+                <summary><strong>View Participants ({{ study.participant_count }})</strong></summary>
+                <p class="form-hint">Nama akun ditampilkan jika peserta mengizinkan. Daftar ini hanya terlihat olehmu sebagai pembuat sesi.</p>
+                <ul class="participant-list">
+                    <li>Kamu <span class="session-badge badge-mode">Creator</span></li>
+                    {% for alias in rosters.get(study.id, []) %}
+                    <li>{{ alias or ("Peserta anonim " ~ loop.index) }}
+                        <span class="session-badge badge-mode">Member</span></li>
+                    {% endfor %}
+                </ul>
+            </details>
+            {% else %}
+            <p class="form-hint">Atur nama akun dan izin tampil kepada pembuat sesi di <a href="{{ url_for('posts.profile') }}">Profile</a>.</p>
+            {% endif %}
 
             <div class="my-session-actions">
 
@@ -280,5 +314,4 @@ My Sessions | StudyBuddy
     </div>
 
 </div>
-
 {% endblock %}
