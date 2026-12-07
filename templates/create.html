@@ -14,12 +14,6 @@
             <p style="color: red;">{{ error }}</p>
         {% endif %}
 
-        {% if success %}
-            <p style="color: green;">
-                Sesi belajar berhasil dibuat!
-            </p>
-        {% endif %}
-
         <form method="POST">
 
             <input type="hidden"
@@ -39,17 +33,23 @@
                    required>
 
             <p>Mode Belajar</p>
-            <select name="mode" required>
-                <option value="Online">Online</option>
-                <option value="Offline">Offline</option>
+            {% set selected_mode = request.form.get('mode', 'Online') %}
+            <select id="mode" name="mode" required>
+                <option value="Online" {% if selected_mode == 'Online' %}selected{% endif %}>Online</option>
+                <option value="Offline" {% if selected_mode == 'Offline' %}selected{% endif %}>Offline</option>
             </select>
 
-            <p>Lokasi (untuk sesi offline)</p>
-            <select name="location">
-                <option value="">Pilih lokasi</option>
-                <option value="Fasilkom UI">Fasilkom UI</option>
-                <option value="Perpustakaan UI">Perpustakaan UI</option>
-            </select>
+            <div id="offline-location">
+                <p><label for="location">Lokasi Belajar</label></p>
+                {% set selected_location = request.form.get('location', '') %}
+                <input type="text"
+                       id="location"
+                       name="location"
+                       maxlength="100"
+                       placeholder="Contoh: Stulo Baru Lantai 5"
+                       value="{{ selected_location if selected_location|lower != 'online' else '' }}">
+                <p class="form-hint">Masukkan nama tempat belajar publik.</p>
+            </div>
 
             <p>Kuota Peserta (termasuk pembuat)</p>
             <input type="number"
@@ -75,5 +75,7 @@
     </div>
 
 </div>
+
+<script src="{{ url_for('static', filename='location.js') }}"></script>
 
 {% endblock %}

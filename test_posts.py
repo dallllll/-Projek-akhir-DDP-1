@@ -236,7 +236,63 @@ def run_tests():
 
         print("[PASS] Delete Post and Cascade")
 
-        print("\nSEMUA TEST BERHASIL!")
+        # TEST 13: Lokasi offline tidak boleh kosong, terlalu panjang, atau Online.
+        offline_data = dict(form_data, mode="Offline", course="Lokasi Bebas")
+        for invalid_location in ("", "   ", "x" * 101, "Online"):
+            response = client.post(
+                "/create", data=dict(offline_data, location=invalid_location)
+            )
+            assert response.status_code == 200
+
+        with closing(database.get_db()) as conn:
+            assert conn.execute(
+                "SELECT COUNT(*) FROM study_sessions"
+            ).fetchone()[0] == 0
+
+        print("[PASS] Offline Location Validation")
+
+        # TEST 14: Create dengan nama lokasi bebas.
+        response = client.post(
+            "/create", data=dict(offline_data, location="  Stulo Baru Lantai 5  ")
+        )
+        assert response.status_code in (302, 303)
+        with closing(database.get_db()) as conn:
+            study = conn.execute("SELECT * FROM study_sessions").fetchone()
+        assert study["location"] == "Stulo Baru Lantai 5"
+        new_id = study["id"]
+        print("[PASS] Custom Offline Location")
+
+        # TEST 15: Edit menampilkan nama lokasi yang tersimpan.
+        response = client.get(f"/edit/{new_id}")
+        assert response.status_code == 200
+        assert b'value="Stulo Baru Lantai 5"' in response.data
+
+        response = client.post(
+            f"/edit/{new_id}",
+            data=dict(offline_data, location="Perpustakaan UI Lantai 2")
+        )
+        assert response.status_code in (302, 303)
+        with closing(database.get_db()) as conn:
+            study = conn.execute(
+                "SELECT * FROM study_sessions WHERE id = ?", (new_id,)
+            ).fetchone()
+        assert study["location"] == "Perpustakaan UI Lantai 2"
+        print("[PASS] Edit Custom Location")
+
+        # TEST 16: Mode online tidak memerlukan input lokasi.
+        online_data = dict(form_data)
+        online_data.pop("location")
+        response = client.post(f"/edit/{new_id}", data=online_data)
+        assert response.status_code in (302, 303)
+        with closing(database.get_db()) as conn:
+            study = conn.execute(
+                "SELECT * FROM study_sessions WHERE id = ?", (new_id,)
+            ).fetchone()
+        assert study["mode"] == "Online"
+        assert study["location"] == "Online"
+        print("[PASS] Online Location Automatic")
+
+        print("\nSEMUA 16 TEST POSTS BERHASIL!")
 
 
 if __name__ == "__main__":

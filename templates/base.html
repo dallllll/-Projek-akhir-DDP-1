@@ -1,73 +1,396 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}StudyBuddy{% endblock %}</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <!-- Terapkan tema sebelum halaman ditampilkan -->
+
+    <script>
+        (function () {
+            let theme = "light";
+
+            try {
+                const savedTheme = localStorage.getItem(
+                    "studybuddy-theme"
+                );
+
+                if (
+                    savedTheme === "dark" ||
+                    savedTheme === "light"
+                ) {
+                    theme = savedTheme;
+                }
+
+            } catch (error) {
+                // Gunakan tema default
+            }
+
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
+
+    <!-- Warna dasar sebelum CSS selesai dimuat -->
+
+    <style>
+        html {
+            background-color: #f5f5fa;
+            color-scheme: light;
+        }
+
+        html[data-theme="dark"] {
+            background-color: #111118;
+            color-scheme: dark;
+        }
+    </style>
+
+    <title>
+        {% block title %}StudyBuddy{% endblock %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='explore.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='posts.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='theme.css') }}"
+    >
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='toast.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='confirm.css') }}">
+
 </head>
 
 <body>
 
     {% if session.get("user_id") %}
 
-    <nav class="navbar">
+    <header class="topbar">
 
-        <a class="logo" href="/">
-            StudyBuddy.
+        <a href="/" class="brand">
+
+            <div class="brand-icon">S</div>
+
+            <div>
+                <div class="brand-name">
+                    StudyBuddy.
+                </div>
+
+                <div class="brand-subtitle">
+                    FASILKOM UI
+                </div>
+            </div>
+
         </a>
 
-        <div class="nav-links">
+        <div class="topbar-right">
 
-            <a href="/">Home</a>
+            <div class="profile-name">
+                {{ session.get("username", "Mahasiswa") }}
+            </div>
 
-            {% if "/explore" in available_paths %}
-                <a href="/explore">Explore</a>
-            {% else %}
-                <span class="nav-disabled">Explore</span>
-            {% endif %}
+            <div class="avatar">
+                {{ (session.get("username") or "U")[0]|upper }}
+            </div>
 
-            {% if "/create" in available_paths %}
-                <a href="/create">Create Post</a>
-            {% else %}
-                <span class="nav-disabled">Create Post</span>
-            {% endif %}
-
-            {% if "/my-sessions" in available_paths %}
-                <a href="/my-sessions">My Sessions</a>
-            {% endif %}
-
-            <form action="{{ url_for('logout') }}"
-                  method="POST">
-
-                <input type="hidden"
-                       name="csrf_token"
-                       value="{{ session.get('logout_csrf') }}">
-
-                <button class="logout-button" type="submit">
-                    Logout
-                </button>
-
-            </form>
+            <button
+                type="button"
+                class="menu-button"
+                id="menuButton"
+                aria-controls="sidebar"
+                aria-expanded="false"
+                aria-label="Buka navigasi"
+            >
+                &#9776;
+            </button>
 
         </div>
 
-    </nav>
+    </header>
+
+
+    <div class="app-layout">
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-label">
+                WORKSPACE
+            </div>
+
+            <nav class="sidebar-nav"
+                 aria-label="Navigasi utama">
+
+                <!-- HOME -->
+
+                <a
+                    href="/"
+                    class="nav-item
+                    {% if request.path == '/' %}
+                        active
+                    {% endif %}"
+                >
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
+
+                        <rect x="3" y="3" width="7"
+                              height="7" rx="1"/>
+
+                        <rect x="14" y="3" width="7"
+                              height="7" rx="1"/>
+
+                        <rect x="3" y="14" width="7"
+                              height="7" rx="1"/>
+
+                        <rect x="14" y="14" width="7"
+                              height="7" rx="1"/>
+
+                    </svg>
+
+                    Home
+
+                </a>
+
+
+                <!-- EXPLORE -->
+
+                {% if "/explore" in available_paths %}
+
+                <a
+                    href="/explore"
+                    class="nav-item
+                    {% if request.path == '/explore' %}
+                        active
+                    {% endif %}"
+                >
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
+
+                        <circle cx="12" cy="12" r="9"/>
+
+                        <path d="m16 8-3 5-5 3 3-5z"/>
+
+                    </svg>
+
+                    Explore
+
+                </a>
+
+                {% endif %}
+
+
+                <!-- CREATE POST -->
+
+                {% if "/create" in available_paths %}
+
+                <a
+                    href="/create"
+                    class="nav-item
+                    {% if request.path == '/create' %}
+                        active
+                    {% endif %}"
+                >
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
+
+                        <circle cx="12" cy="12" r="9"/>
+
+                        <path d="M12 7v10M7 12h10"/>
+
+                    </svg>
+
+                    Create Post
+
+                </a>
+
+                {% endif %}
+
+
+                <!-- MY SESSIONS -->
+
+                {% if "/my-sessions" in available_paths %}
+
+                <a
+                    href="/my-sessions"
+                    class="nav-item
+                    {% if request.path == '/my-sessions'
+                       or request.path.startswith('/edit/') %}
+                        active
+                    {% endif %}"
+                >
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
+
+                        <rect x="3" y="5" width="18"
+                              height="16" rx="2"/>
+
+                        <path d="M7 3v4M17 3v4M3 10h18"/>
+
+                    </svg>
+
+                    My Sessions
+
+                </a>
+
+                {% endif %}
+
+            </nav>
+
+
+            <!-- SIDEBAR BOTTOM -->
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-info">
+
+                    <strong>StudyBuddy Fasilkom UI</strong>
+
+                    <p>Learn better, together.</p>
+
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('logout') }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ session.get('logout_csrf') }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="logout-button"
+                    >
+                        Logout
+                    </button>
+
+                </form>
+
+            </div>
+
+        </aside>
 
     {% endif %}
 
-    <main>
-        {% block content %}
-        {% endblock %}
-    </main>
 
-    <footer>
-        StudyBuddy Fasilkom UI — Proyek Akhir DDP 1
-    </footer>
+        <!-- MAIN CONTENT -->
+
+        <div class="main-content">
+
+            <main>
+
+                {% block content %}
+                {% endblock %}
+
+            </main>
+
+            <footer>
+                StudyBuddy Fasilkom UI &mdash; Proyek Akhir DDP 1
+            </footer>
+
+        </div>
+
+
+    {% if session.get("user_id") %}
+
+    </div>
+
+    {% endif %}
+
+
+    <script
+        src="{{ url_for('static', filename='ui.js') }}"
+    ></script>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="toast-stack" aria-label="Notifikasi">
+                {% for category, message in messages %}
+                    {% set is_success = category == 'success' %}
+                    <div class="toast {{ 'toast-success' if is_success else 'toast-error' }}"
+                         role="{{ 'status' if is_success else 'alert' }}">
+                        <span class="toast-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"/>
+                                {% if is_success %}
+                                    <path d="m8 12 3 3 5-6"/>
+                                {% else %}
+                                    <path d="M12 7v5M12 16h.01"/>
+                                {% endif %}
+                            </svg>
+                        </span>
+                        <div class="toast-body">
+                            <strong>{{ 'Berhasil!' if is_success else 'Perhatian' }}</strong>
+                            <p>{{ message }}</p>
+                        </div>
+                        <button type="button" class="toast-close" aria-label="Tutup notifikasi">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                                <path d="m6 6 12 12M18 6 6 18"/>
+                            </svg>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="{{ url_for('static', filename='toast.js') }}"></script>
+
+    <dialog id="confirmDialog" class="confirm-dialog"
+            aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+        <div class="confirm-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+                <path d="M12 9v4M12 17h.01"/>
+            </svg>
+        </div>
+        <h2 id="confirmTitle">Konfirmasi</h2>
+        <p id="confirmCourse" class="confirm-course" hidden></p>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+            <button type="button" class="confirm-cancel" id="confirmCancel" autofocus>Batal</button>
+            <button type="button" class="confirm-danger" id="confirmAccept">Lanjutkan</button>
+        </div>
+    </dialog>
+
+    <script src="{{ url_for('static', filename='confirm.js') }}"></script>
 
 </body>
+
 </html>

@@ -2,9 +2,10 @@ import secrets
 from datetime import datetime
 
 from flask import Blueprint, render_template
-from flask import request, redirect, url_for, session, abort
+from flask import request, redirect, url_for, session, abort, flash
 
 from database import get_db
+from explore import prepare_csrf as prepare_explore_csrf
 
 posts_bp = Blueprint("posts", __name__)
 
@@ -58,11 +59,12 @@ def validate_form():
     if data["mode"] == "Online":
         data["location"] = "Online"
 
-    elif data["location"] not in [
-        "Fasilkom UI",
-        "Perpustakaan UI"
-    ]:
-        return data, "Pilih lokasi yang tersedia."
+    elif (
+        not data["location"]
+        or len(data["location"]) > 100
+        or data["location"].casefold() == "online"
+    ):
+        return data, "Isi nama lokasi offline yang valid (maksimal 100 karakter)."
 
     if not 2 <= data["capacity"] <= 20:
         return data, "Kuota harus antara 2 dan 20."
@@ -141,6 +143,7 @@ def create_post():
             finally:
                 conn.close()
 
+            flash("Sesi belajar berhasil dibuat!", "success")
             return redirect(
                 url_for("posts.create_post", created="1")
             )
@@ -159,29 +162,48 @@ def my_sessions():
         return redirect(url_for("home"))
 
     prepare_csrf()
+    prepare_explore_csrf()
+
+    user_id = session["user_id"]
+    active_tab = request.args.get("tab", "created")
+    if active_tab not in ("created", "joined"):
+        active_tab = "created"
+
+    query = """
+        SELECT s.*, (
+            SELECT COUNT(*) FROM participants p
+            WHERE p.session_id = s.id
+        ) AS participant_count
+        FROM study_sessions s
+    """
 
     conn = get_db()
-
     try:
-        sessions = conn.execute("""
-            SELECT s.*,
-                (
-                    SELECT COUNT(*)
-                    FROM participants p
-                    WHERE p.session_id = s.id
-                ) AS participant_count
+        created_sessions = conn.execute(
+            query + " WHERE s.creator_id = ? ORDER BY s.id DESC",
+            (user_id,)
+        ).fetchall()
 
-            FROM study_sessions s
-            WHERE s.creator_id = ?
-            ORDER BY s.id DESC
-        """, (session["user_id"],)).fetchall()
-
+        joined_sessions = conn.execute(
+            query + """
+                WHERE s.creator_id != ?
+                AND EXISTS (
+                    SELECT 1 FROM participants p
+                    WHERE p.session_id = s.id AND p.user_id = ?
+                )
+                ORDER BY s.id DESC
+            """,
+            (user_id, user_id)
+        ).fetchall()
     finally:
         conn.close()
 
     return render_template(
         "my_sessions.html",
-        sessions=sessions
+        sessions=created_sessions,
+        created_sessions=created_sessions,
+        joined_sessions=joined_sessions,
+        active_tab=active_tab
     )
 
 
@@ -242,9 +264,9 @@ def edit_post(session_id):
                         session_id
                     ))
 
-                    return redirect(
-                        url_for("posts.my_sessions")
-                    )
+            if error is None:
+                flash("Perubahan sesi berhasil disimpan.", "success")
+                return redirect(url_for("posts.my_sessions"))
 
         else:
             data = dict(
@@ -292,6 +314,11 @@ def toggle_post(session_id):
     finally:
         conn.close()
 
+    flash(
+        "Sesi belajar berhasil ditutup." if new_status == "Closed"
+        else "Sesi belajar berhasil dibuka kembali.",
+        "success"
+    )
     return redirect(url_for("posts.my_sessions"))
 
 
@@ -320,4 +347,5 @@ def delete_post(session_id):
     finally:
         conn.close()
 
+    flash("Sesi belajar berhasil dihapus.", "success")
     return redirect(url_for("posts.my_sessions"))

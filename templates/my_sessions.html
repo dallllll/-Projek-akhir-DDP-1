@@ -1,112 +1,283 @@
 {% extends "base.html" %}
 
-{% block title %}My Sessions | StudyBuddy{% endblock %}
+{% block title %}
+My Sessions | StudyBuddy
+{% endblock %}
 
 {% block content %}
 
+{% set session_list = joined_sessions if active_tab == "joined" else created_sessions %}
+
 <div class="container">
 
-    <h1>My Sessions</h1>
+    <section class="post-heading">
 
-    <p>Kelola semua sesi belajar yang kamu buat.</p>
+        <div>
 
-    <a class="button"
-       href="{{ url_for('posts.create_post') }}">
-        + Buat Sesi Baru
-    </a>
+            <span class="post-eyebrow">
+                YOUR STUDY WORKSPACE
+            </span>
 
-    <br><br>
+            <h1>My Sessions</h1>
 
-    {% if sessions %}
+            <p>
+                Kelola sesi belajar yang kamu buat dan ikuti.
+            </p>
 
-        <div class="feature-grid">
+        </div>
 
-            {% for study in sessions %}
+        <a href="/create" class="button">
+            + New Session
+        </a>
 
-            <div class="feature-card">
+    </section>
 
-                <h2>{{ study.course }}</h2>
 
-                <p>Status: <strong>{{ study.status }}</strong></p>
+    <nav class="my-session-tabs" aria-label="Kategori sesi">
+        <a href="{{ url_for('posts.my_sessions', tab='created') }}"
+           class="my-session-tab{% if active_tab == 'created' %} active{% endif %}"
+           {% if active_tab == 'created' %}aria-current="page"{% endif %}>
+            Created <span>{{ created_sessions|length }}</span>
+        </a>
+        <a href="{{ url_for('posts.my_sessions', tab='joined') }}"
+           class="my-session-tab{% if active_tab == 'joined' %} active{% endif %}"
+           {% if active_tab == 'joined' %}aria-current="page"{% endif %}>
+            Joined <span>{{ joined_sessions|length }}</span>
+        </a>
+    </nav>
 
-                <p>
-                    Jadwal:
-                    {{ study.schedule | replace('T', ' ') }}
-                </p>
+    <div class="my-session-grid">
 
-                <p>Mode: {{ study.mode }}</p>
+        {% for study in session_list %}
 
-                <p>Lokasi: {{ study.location }}</p>
+        <article class="my-session-card">
 
-                <p>
-                    Peserta:
-                    {{ study.participant_count }}
-                    / {{ study.capacity }}
-                </p>
+            <div class="my-session-top">
 
-                <p>{{ study.description }}</p>
+                <div class="session-icon">
 
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
 
-                    <a class="button"
-                       href="{{ url_for('posts.edit_post', session_id=study.id) }}">
-                        Edit
-                    </a>
+                        <path d="M12 7v14"/>
 
-                    <form method="POST"
-                          action="{{ url_for('posts.toggle_post', session_id=study.id) }}">
+                        <path d="M3 4c4-1 7 0 9 3
+                                 2-3 5-4 9-3v15
+                                 c-4-1-7 0-9 2
+                                 -2-2-5-3-9-2z"/>
 
-                        <input type="hidden"
-                               name="csrf_token"
-                               value="{{ session['post_csrf'] }}">
+                    </svg>
 
-                        <button class="button" type="submit"
-                                style="background: #ca8a04;">
+                </div>
 
-                            {% if study.status == "Open" %}
-                                Close
-                            {% else %}
-                                Open
-                            {% endif %}
+                {% if study.status == "Open" %}
 
-                        </button>
+                    <span class="session-badge badge-available">
+                        Open
+                    </span>
 
-                    </form>
+                {% else %}
 
-                    <form method="POST"
-                          action="{{ url_for('posts.delete_post', session_id=study.id) }}"
-                          onsubmit="return confirm('Yakin ingin menghapus sesi ini?')">
+                    <span class="session-badge badge-closed">
+                        Closed
+                    </span>
 
-                        <input type="hidden"
-                               name="csrf_token"
-                               value="{{ session['post_csrf'] }}">
+                {% endif %}
 
-                        <button class="logout-button"
-                                type="submit">
-                            Delete
-                        </button>
+            </div>
 
-                    </form>
 
+            <h2>{{ study.course }}</h2>
+
+            <div>
+
+                <span class="session-badge badge-mode">
+                    {{ study.mode }}
+                </span>
+
+            </div>
+
+
+            <div class="my-session-details">
+
+                <div>
+                    <strong>Jadwal:</strong>
+                    {{ study.schedule }}
+                </div>
+
+                <div>
+                    <strong>Lokasi:</strong>
+                    {{ study.location }}
                 </div>
 
             </div>
 
-            {% endfor %}
+
+            <div class="capacity-heading">
+
+                <span>Participants</span>
+
+                <strong>
+                    {{ study.participant_count }}
+                    /
+                    {{ study.capacity }}
+                </strong>
+
+            </div>
+
+            <progress
+                class="session-progress"
+                value="{{ study.participant_count }}"
+                max="{{ study.capacity }}"
+                aria-label="Kapasitas peserta"
+            >
+            </progress>
+
+
+            <p class="my-session-description">
+                {{ study.description or '' }}
+            </p>
+
+
+            <div class="my-session-actions">
+
+                {% if active_tab == "joined" %}
+                <form method="POST"
+                      action="{{ url_for('explore.leave_session', session_id=study.id) }}"
+                      data-confirm-title="Keluar dari sesi belajar?"
+                      data-confirm-course="{{ study.course }}"
+                      data-confirm-message="Kamu akan keluar dari daftar peserta sesi ini."
+                      data-confirm-label="Keluar dari Sesi"
+                      onsubmit="return window.studyBuddyConfirm ? window.studyBuddyConfirm(event) : window.confirm(this.dataset.confirmMessage)">
+                    <input type="hidden" name="csrf_token" value="{{ session['explore_csrf'] }}">
+                    <input type="hidden" name="return_to" value="my-sessions">
+                    <button type="submit" class="button-danger">Leave Session</button>
+                </form>
+                {% else %}
+                <!-- EDIT -->
+
+                <a
+                    href="{{ url_for(
+                        'posts.edit_post',
+                        session_id=study.id
+                    ) }}"
+                    class="button"
+                >
+                    Edit
+                </a>
+
+
+                <!-- CLOSE / REOPEN -->
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'posts.toggle_post',
+                        session_id=study.id
+                    ) }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ session['post_csrf'] }}"
+                    >
+
+                    {% if study.status == "Open" %}
+
+                        <button
+                            type="submit"
+                            class="button-warning"
+                        >
+                            Close
+                        </button>
+
+                    {% else %}
+
+                        <button
+                            type="submit"
+                            class="button-success"
+                        >
+                            Reopen
+                        </button>
+
+                    {% endif %}
+
+                </form>
+
+
+                <!-- DELETE -->
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'posts.delete_post',
+                        session_id=study.id
+                    ) }}"
+                    data-confirm-title="Hapus sesi belajar?"
+                    data-confirm-course="{{ study.course }}"
+                    data-confirm-message="Sesi dan data keanggotaannya akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan."
+                    data-confirm-label="Hapus Sesi"
+                    onsubmit="return window.studyBuddyConfirm ? window.studyBuddyConfirm(event) : window.confirm(this.dataset.confirmMessage)"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ session['post_csrf'] }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="button-danger"
+                    >
+                        Delete
+                    </button>
+
+                </form>
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <div class="my-session-empty">
+
+            <div class="explore-empty-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7">
+
+                    <rect x="3" y="5" width="18"
+                          height="16" rx="2"/>
+
+                    <path d="M7 3v4M17 3v4M3 10h18"/>
+
+                </svg>
+
+            </div>
+
+            {% if active_tab == "joined" %}
+                <h2>Belum mengikuti sesi belajar</h2>
+                <p>Temukan sesi belajar yang sesuai dengan kebutuhanmu.</p>
+                <a href="{{ url_for('explore.explore') }}" class="button">Explore Sessions</a>
+            {% else %}
+                <h2>Belum ada sesi belajar</h2>
+                <p>Mulai dengan membuat sesi belajar pertamamu.</p>
+                <a href="/create" class="button">+ Create First Session</a>
+            {% endif %}
 
         </div>
 
-    {% else %}
+        {% endfor %}
 
-        <div class="feature-card">
-
-            <h2>Belum ada sesi belajar</h2>
-
-            <p>Buat sesi belajar pertamamu sekarang!</p>
-
-        </div>
-
-    {% endif %}
+    </div>
 
 </div>
 

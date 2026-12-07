@@ -1,103 +1,231 @@
 {% extends "base.html" %}
 
-{% block title %}Edit Session | StudyBuddy{% endblock %}
+{% block title %}
+Edit Session | StudyBuddy
+{% endblock %}
 
 {% block content %}
 
 <div class="container">
 
-    <h1>Edit Sesi Belajar</h1>
+    <section class="post-heading">
 
-    <div class="feature-card">
+        <div>
 
-        {% if error %}
-            <p style="color: red;">{{ error }}</p>
-        {% endif %}
+            <span class="post-eyebrow">
+                MANAGE YOUR WORKSPACE
+            </span>
 
-        <form method="POST">
-
-            <input type="hidden"
-                   name="csrf_token"
-                   value="{{ session['post_csrf'] }}">
-
-            <p>Mata Kuliah</p>
-
-            <input type="text"
-                   name="course"
-                   value="{{ study.course }}"
-                   maxlength="100"
-                   required>
-
-            <p>Jadwal Belajar</p>
-
-            <input type="datetime-local"
-                   name="schedule"
-                   value="{{ study.schedule }}"
-                   required>
-
-            <p>Mode Belajar</p>
-
-            <select name="mode" required>
-
-                <option value="Online"
-                    {% if study.mode == "Online" %}selected{% endif %}>
-                    Online
-                </option>
-
-                <option value="Offline"
-                    {% if study.mode == "Offline" %}selected{% endif %}>
-                    Offline
-                </option>
-
-            </select>
-
-            <p>Lokasi</p>
-
-            <select name="location">
-
-                <option value="">Pilih lokasi</option>
-
-                <option value="Fasilkom UI"
-                    {% if study.location == "Fasilkom UI" %}selected{% endif %}>
-                    Fasilkom UI
-                </option>
-
-                <option value="Perpustakaan UI"
-                    {% if study.location == "Perpustakaan UI" %}selected{% endif %}>
-                    Perpustakaan UI
-                </option>
-
-            </select>
-
-            <p>Kuota Peserta</p>
-
-            <input type="number"
-                   name="capacity"
-                   value="{{ study.capacity }}"
-                   min="2"
-                   max="20"
-                   required>
-
-            <p>Deskripsi</p>
-
-            <textarea name="description"
-                      maxlength="500"
-                      rows="5">{{ study.description }}</textarea>
+            <h1>Edit Study Session</h1>
 
             <p>
-                <button class="button" type="submit">
-                    Simpan Perubahan
-                </button>
-
-                <a href="{{ url_for('posts.my_sessions') }}">
-                    Batal
-                </a>
+                Perbarui informasi sesi belajarmu.
             </p>
 
-        </form>
+        </div>
+
+        <a href="/my-sessions" class="button-secondary">
+            &larr; My Sessions
+        </a>
+
+    </section>
+
+
+    {% if error %}
+
+        <div class="post-alert post-alert-error"
+             role="alert">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+
+    <div class="post-layout">
+
+        <section class="post-form-card">
+
+            <h2>Session Details</h2>
+
+            <hr class="post-divider">
+
+            <form method="POST">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ session['post_csrf'] }}"
+                >
+
+                <div class="form-group">
+
+                    <label for="course">
+                        Mata Kuliah
+                    </label>
+
+                    <input
+                        type="text"
+                        id="course"
+                        name="course"
+                        maxlength="100"
+                        value="{{ request.form.get('course', study.course) }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="schedule">
+                        Jadwal Belajar
+                    </label>
+
+                    <input
+                        type="datetime-local"
+                        id="schedule"
+                        name="schedule"
+                        value="{{ request.form.get('schedule', study.schedule|replace(' ', 'T')) }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="mode">
+                            Mode Belajar
+                        </label>
+
+                        {% set selected_mode =
+                            request.form.get('mode', study.mode) %}
+
+                        <select id="mode" name="mode" required>
+
+                            <option value="Online"
+                                {% if selected_mode == "Online" %}
+                                    selected
+                                {% endif %}>
+                                Online
+                            </option>
+
+                            <option value="Offline"
+                                {% if selected_mode == "Offline" %}
+                                    selected
+                                {% endif %}>
+                                Offline
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="capacity">
+                            Kapasitas Peserta
+                        </label>
+
+                        <input
+                            type="number"
+                            id="capacity"
+                            name="capacity"
+                            min="2"
+                            max="20"
+                            value="{{ request.form.get('capacity', study.capacity) }}"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-group" id="offline-location">
+
+                    <label for="location">
+                        Lokasi Belajar
+                    </label>
+
+                    {% set selected_location =
+                        request.form.get('location', study.location) %}
+
+                    <input
+                        type="text"
+                        id="location"
+                        name="location"
+                        maxlength="100"
+                        placeholder="Contoh: Stulo Baru Lantai 5"
+                        value="{{ selected_location if selected_location and selected_location|lower != 'online' else '' }}"
+                    >
+                    <p class="form-hint">Masukkan nama tempat belajar publik.</p>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="description">
+                        Deskripsi
+                    </label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        maxlength="500"
+                    >{{ request.form.get('description', study.description or '') }}</textarea>
+
+                </div>
+
+
+                <div class="post-form-actions">
+
+                    <button type="submit" class="button">
+                        Save Changes
+                    </button>
+
+                    <a
+                        href="/my-sessions"
+                        class="button-secondary"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <aside class="post-tips">
+
+            <div class="tips-icon">&#9998;</div>
+
+            <h3>Edit Session</h3>
+
+            <p>
+                Pastikan informasi yang kamu ubah
+                tetap sesuai dengan kebutuhan sesi belajar.
+            </p>
+
+            <div class="post-info">
+
+                Kapasitas peserta tidak boleh lebih kecil
+                dari jumlah peserta yang sudah bergabung.
+
+            </div>
+
+        </aside>
 
     </div>
 
 </div>
+
+<script src="{{ url_for('static', filename='location.js') }}"></script>
 
 {% endblock %}

@@ -1,13 +1,19 @@
 import os
 import secrets
 
+from dotenv import load_dotenv
+
 from flask import Flask, render_template, session
 from flask import redirect, url_for, request, abort
 
 from database import init_db
+from dashboard import get_dashboard
 from auth import auth
 from posts import posts_bp
 from explore import explore_bp
+
+
+load_dotenv()
 
 app = Flask(__name__)
 
@@ -29,6 +35,7 @@ init_db()
 
 @app.context_processor
 def shared_layout():
+
     if "user_id" in session:
         if "logout_csrf" not in session:
             session["logout_csrf"] = secrets.token_urlsafe(32)
@@ -44,22 +51,26 @@ def shared_layout():
 
 @app.route("/")
 def home():
+
     if "user_id" not in session:
         return render_template("login.html")
 
     return render_template(
         "index.html",
-        username=session["username"]
+        username=session["username"],
+        dashboard=get_dashboard(session["user_id"])
     )
 
 
 @app.route("/logout", methods=["POST"])
 def logout():
+
     expected = session.get("logout_csrf")
     received = request.form.get("csrf_token", "")
 
     if not expected or not secrets.compare_digest(
-        expected.encode(), received.encode()
+        expected.encode(),
+        received.encode()
     ):
         abort(403)
 
