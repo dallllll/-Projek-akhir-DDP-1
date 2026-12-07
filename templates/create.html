@@ -58,11 +58,12 @@
                    max="20"
                    required>
 
-            <p>Deskripsi</p>
-            <textarea name="description"
+            <p><label for="description">Deskripsi dan Koordinasi</label></p>
+            <textarea id="description" name="description"
                       maxlength="500"
-                      placeholder="Jelaskan rencana belajar tanpa informasi kontak pribadi."
-                      rows="5"></textarea>
+                      placeholder="Contoh: Latihan integral. Koordinasi melalui forum diskusi kelas di EMAS."
+                      rows="5">{{ request.form.get('description', '') }}</textarea>
+            <p class="form-hint">Sertakan materi dan kanal koordinasi resmi kelas. Jangan tulis nomor HP, email pribadi, ID media sosial, atau tautan grup pribadi.</p>
 
             <p>
                 <button class="button" type="submit">
