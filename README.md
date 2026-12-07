@@ -6,6 +6,10 @@ StudyBuddy adalah aplikasi web untuk membantu mahasiswa Fasilkom Universitas Ind
 
 Proyek ini dikembangkan sebagai Proyek Akhir Dasar-Dasar Pemrograman 1 (DDP 1).
 
+## Live Website
+
+https://studybuddy-fasilkom.alwaysdata.net
+
 ## Tujuan
 
 - Memudahkan mahasiswa menemukan sesi belajar berdasarkan mata kuliah dan mode belajar.
@@ -29,6 +33,10 @@ Proyek ini dikembangkan sebagai Proyek Akhir Dasar-Dasar Pemrograman 1 (DDP 1).
 | Responsive Design | Antarmuka yang menyesuaikan ukuran layar desktop dan perangkat seluler. |
 | Toast Notification | Memberikan feedback hasil tindakan pengguna. |
 | Confirmation Modal | Meminta konfirmasi sebelum menghapus atau meninggalkan sesi belajar. |
+
+| Profile | Pengaturan nama akun dan privasi. |
+| View Participants | Daftar peserta untuk pembuat sesi sesuai izin peserta. |
+| Koordinasi | Petunjuk kanal koordinasi belajar pada deskripsi. |
 
 ## Teknologi
 
@@ -149,11 +157,13 @@ Database SQLite akan dibuat otomatis apabila belum tersedia. Hentikan server den
 
 ## Struktur database
 
-Aplikasi menggunakan tiga tabel utama:
+Aplikasi menggunakan empat tabel utama:
 
 - `users`: menyimpan identitas pengguna berdasarkan username SSO.
 - `study_sessions`: menyimpan informasi sesi belajar.
 - `participants`: menghubungkan pengguna dengan sesi yang diikuti.
+
+- `user_profiles`: menyimpan nama akun dan pengaturan privasi.
 
 Satu pengguna dapat mengikuti beberapa sesi dan satu sesi dapat memiliki beberapa peserta. Pembuat sesi otomatis menjadi peserta pertama. Penghapusan sesi juga menghapus data keanggotaan terkait melalui foreign key dengan ON DELETE CASCADE.
 
@@ -179,6 +189,7 @@ Automated tests menggunakan database sementara dan akun simulasi khusus pengujia
 .\.venv\Scripts\python.exe test_my_sessions.py
 .\.venv\Scripts\python.exe test_dashboard.py
 .\.venv\Scripts\python.exe test_toasts.py
+.\.venv\Scripts\python.exe test_profiles.py
 ```
 
 | Test suite | Jumlah pengujian |
@@ -188,7 +199,8 @@ Automated tests menggunakan database sementara dan akun simulasi khusus pengujia
 | Created & Joined Sessions | 8 |
 | Dashboard | 6 |
 | Toast Notification | 8 |
-| **Total** | **53** |
+| Profile & Participants | 8 |
+| **Total** | **61** |
 
 Untuk pengujian manual, periksa login SSO, navigasi, tampilan responsif, tema terang/gelap, input lokasi, dan modal konfirmasi. Jalankan ulang semua test suite setelah setiap perubahan kode.
 
@@ -203,6 +215,11 @@ Untuk pengujian manual, periksa login SSO, navigasi, tampilan responsif, tema te
 Pengembangan dilakukan melalui branch Git masing-masing dan proses pull request untuk penggabungan ke branch utama.
 
 ## Deployment
+
+Hosting: alwaysdata, Python WSGI 3.14, HTTPS, dan SQLite persisten.
+
+Live URL: https://studybuddy-fasilkom.alwaysdata.net
+
 
 Untuk deployment, gunakan server yang mendukung aplikasi Python/WSGI, HTTPS, penyimpanan SQLite yang persisten, dan koneksi keluar ke server CAS UI. Atur `SECRET_KEY` dan `SSO_SERVICE_URL` melalui environment server sesuai domain publik yang digunakan.
 
