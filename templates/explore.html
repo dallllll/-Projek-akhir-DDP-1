@@ -6,86 +6,27 @@ Explore | StudyBuddy
 
 {% block content %}
 
-<style>
-    .explore-alert {
-        padding: 15px;
-        border-radius: 8px;
-        margin-bottom: 15px;
-    }
-
-    .explore-alert-success {
-        background: #dcfce7;
-        color: #166534;
-    }
-
-    .explore-alert-error {
-        background: #fee2e2;
-        color: #991b1b;
-    }
-
-    .explore-input {
-        width: 100%;
-        padding: 12px;
-        margin: 10px 0;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        font: inherit;
-    }
-
-    .explore-progress {
-        width: 100%;
-        height: 12px;
-        accent-color: #6941c6;
-    }
-
-    .explore-status-green {
-        color: #166534;
-    }
-
-    .explore-status-red {
-        color: #dc2626;
-    }
-
-    .explore-status-purple {
-        color: #6941c6;
-    }
-
-    .explore-leave {
-        background: #dc2626;
-        border: none;
-        cursor: pointer;
-    }
-
-    .explore-disabled {
-        padding: 12px 20px;
-        border: none;
-        border-radius: 8px;
-        background: #ddd;
-        color: #777;
-        cursor: not-allowed;
-    }
-
-    .explore-description {
-        overflow-wrap: anywhere;
-    }
-
-    .explore-reset {
-        margin-left: 15px;
-    }
-</style>
-
-
 <div class="container">
 
-    <h1>Explore Study Sessions</h1>
+    <!-- PAGE HEADER -->
 
-    <p>
-        Temukan teman belajar sesuai mata kuliah
-        dan mode belajar yang kamu inginkan.
-    </p>
+    <section class="explore-heading">
+
+        <span class="explore-eyebrow">
+            DISCOVER YOUR COMMUNITY
+        </span>
+
+        <h1>Explore Study Sessions</h1>
+
+        <p>
+            Temukan teman belajar dan mulai
+            belajar bersama.
+        </p>
+
+    </section>
 
 
-    <!-- Notifikasi -->
+    <!-- NOTIFICATIONS -->
 
     {% with messages = get_flashed_messages(
         with_categories=true
@@ -95,13 +36,17 @@ Explore | StudyBuddy
 
             {% if category == "success" %}
 
-                <div class="explore-alert explore-alert-success">
+                <div class="explore-alert
+                            explore-alert-success"
+                     role="status">
                     {{ message }}
                 </div>
 
             {% else %}
 
-                <div class="explore-alert explore-alert-error">
+                <div class="explore-alert
+                            explore-alert-error"
+                     role="alert">
                     {{ message }}
                 </div>
 
@@ -112,230 +57,358 @@ Explore | StudyBuddy
     {% endwith %}
 
 
-    <!-- Search dan Filter -->
+    <!-- SEARCH AND FILTER -->
 
-    <div class="feature-card">
+    <section class="explore-filter">
 
-        <form method="GET"
-              action="{{ url_for('explore.explore') }}">
+        <form
+            method="GET"
+            action="{{ url_for('explore.explore') }}"
+            class="explore-filter-form"
+        >
 
-            <label for="search">
-                Cari Mata Kuliah
-            </label>
+            <div>
 
-            <input
-                type="text"
-                id="search"
-                name="search"
-                class="explore-input"
-                placeholder="Contoh: Kalkulus"
-                value="{{ search }}"
-            >
+                <label for="search">
+                    Cari Mata Kuliah
+                </label>
 
-            <label for="mode">
-                Mode Belajar
-            </label>
+                <input
+                    type="text"
+                    id="search"
+                    name="search"
+                    placeholder="Contoh: Kalkulus, DDP..."
+                    value="{{ search }}"
+                >
 
-            <select
-                id="mode"
-                name="mode"
-                class="explore-input"
-            >
+            </div>
 
-                <option value="">
-                    Semua Mode
-                </option>
+            <div>
 
-                <option value="Online"
-                    {% if mode == "Online" %}
-                        selected
-                    {% endif %}>
-                    Online
-                </option>
+                <label for="mode">
+                    Mode Belajar
+                </label>
 
-                <option value="Offline"
-                    {% if mode == "Offline" %}
-                        selected
-                    {% endif %}>
-                    Offline
-                </option>
+                <select id="mode" name="mode">
 
-            </select>
+                    <option value="">
+                        Semua Mode
+                    </option>
 
-            <button type="submit" class="button">
-                Cari Sesi
-            </button>
+                    <option value="Online"
+                        {% if mode == "Online" %}
+                            selected
+                        {% endif %}>
+                        Online
+                    </option>
 
-            <a href="{{ url_for('explore.explore') }}"
-               class="explore-reset">
-                Reset Filter
-            </a>
+                    <option value="Offline"
+                        {% if mode == "Offline" %}
+                            selected
+                        {% endif %}>
+                        Offline
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="explore-filter-actions">
+
+                <button type="submit" class="button">
+                    Cari Sesi
+                </button>
+
+                <a
+                    href="{{ url_for('explore.explore') }}"
+                    class="explore-reset"
+                >
+                    Reset
+                </a>
+
+            </div>
 
         </form>
 
-    </div>
+    </section>
 
 
-    <!-- Daftar sesi belajar -->
+    <!-- SEARCH RESULTS -->
 
-    <h2>Sesi Belajar</h2>
+    <section class="explore-results">
 
-    <p>{{ studies|length }} sesi ditemukan</p>
+        <h2>Available Sessions</h2>
 
-    <div class="feature-grid">
+        <p>{{ studies|length }} sesi ditemukan</p>
+
+    </section>
+
+
+    <!-- SESSION CARDS -->
+
+    <div class="explore-grid">
 
         {% for study in studies %}
 
-        <div class="feature-card">
+        <article class="session-card">
+
+            <div class="session-card-top">
+
+                <div class="session-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
+
+                        <path d="M12 7v14"/>
+                        <path d="M3 4c4-1 7 0 9 3
+                                 2-3 5-4 9-3v15
+                                 c-4-1-7 0-9 2
+                                 -2-2-5-3-9-2z"/>
+
+                    </svg>
+
+                </div>
+
+                {% if study.status != "Open" %}
+
+                    <span class="session-badge badge-closed">
+                        Closed
+                    </span>
+
+                {% elif study.participant_count >= study.capacity %}
+
+                    <span class="session-badge badge-full">
+                        Full
+                    </span>
+
+                {% else %}
+
+                    <span class="session-badge badge-available">
+                        Available
+                    </span>
+
+                {% endif %}
+
+            </div>
+
 
             <h2>{{ study.course }}</h2>
 
-            <p>
-                Mode:
-                <strong>{{ study.mode }}</strong>
-            </p>
 
-            <p>Jadwal: {{ study.schedule }}</p>
+            <div>
 
-            <p>Lokasi: {{ study.location }}</p>
+                <span class="session-badge badge-mode">
+                    {{ study.mode }}
+                </span>
 
-            <p>
-                Peserta:
+                {% if study.creator_id == session["user_id"] %}
+
+                    <span class="session-badge badge-owner">
+                        Your Session
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- SESSION INFORMATION -->
+
+            <div class="session-meta">
+
+                <div class="session-meta-row">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
+
+                        <rect x="3" y="5" width="18"
+                              height="16" rx="2"/>
+
+                        <path d="M7 3v4M17 3v4M3 10h18"/>
+
+                    </svg>
+
+                    {{ study.schedule }}
+
+                </div>
+
+
+                <div class="session-meta-row">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7">
+
+                        <path d="M20 10c0 6-8 11-8 11
+                                 S4 16 4 10a8 8 0 1 1 16 0z"/>
+
+                        <circle cx="12" cy="10" r="2.5"/>
+
+                    </svg>
+
+                    {{ study.location }}
+
+                </div>
+
+            </div>
+
+
+            <!-- PARTICIPANT CAPACITY -->
+
+            <div class="capacity-heading">
+
+                <span>Participants</span>
+
                 <strong>
                     {{ study.participant_count }}
-                    / {{ study.capacity }}
+                    /
+                    {{ study.capacity }}
                 </strong>
-            </p>
 
-
-            <!-- Indikator kapasitas -->
+            </div>
 
             <progress
-                class="explore-progress"
+                class="session-progress"
                 value="{{ study.participant_count }}"
                 max="{{ study.capacity }}"
-                aria-label="Kapasitas peserta">
+                aria-label="Kapasitas peserta"
+            >
             </progress>
 
-            <p class="explore-description">
-                {{ study.description }}
-            </p>
+
+            <p class="session-description">{{ study.description }}</p>
 
 
-            <!-- Status sesi -->
+            <!-- SESSION ACTIONS -->
 
-            {% if study.status != "Open" %}
+            <div class="session-actions">
 
-                <p class="explore-status-red">
-                    Sesi Ditutup
-                </p>
+                {% if study.creator_id == session["user_id"] %}
 
-            {% elif study.participant_count >= study.capacity %}
-
-                <p class="explore-status-red">
-                    Sesi Penuh
-                </p>
-
-            {% else %}
-
-                <p class="explore-status-green">
-                    Tersedia
-                </p>
-
-            {% endif %}
-
-
-            <!-- Tombol berdasarkan kondisi pengguna -->
-
-            {% if study.creator_id == session["user_id"] %}
-
-                <p class="explore-status-purple">
-                    <strong>Sesi Milikmu</strong>
-                </p>
-
-                <a href="{{ url_for('posts.my_sessions') }}"
-                   class="button">
-                    Kelola Sesi
-                </a>
-
-
-            {% elif study.is_joined %}
-
-                <p class="explore-status-green">
-                    Kamu sudah bergabung.
-                </p>
-
-                <form method="POST"
-                      action="{{ url_for(
-                          'explore.leave_session',
-                          session_id=study.id
-                      ) }}">
-
-                    <input
-                        type="hidden"
-                        name="csrf_token"
-                        value="{{ session['explore_csrf'] }}"
-                    >
-
-                    <button
-                        type="submit"
-                        class="button explore-leave"
-                    >
-                        Leave Session
-                    </button>
-
-                </form>
-
-
-            {% elif study.status == "Open"
-                and study.participant_count < study.capacity %}
-
-                <form method="POST"
-                      action="{{ url_for(
-                          'explore.join_session',
-                          session_id=study.id
-                      ) }}">
-
-                    <input
-                        type="hidden"
-                        name="csrf_token"
-                        value="{{ session['explore_csrf'] }}"
-                    >
-
-                    <button
-                        type="submit"
+                    <a
+                        href="{{ url_for('posts.my_sessions') }}"
                         class="button"
                     >
-                        Join Session
+                        Kelola Sesi →
+                    </a>
+
+
+                {% elif study.is_joined %}
+
+                    <p>✓ Kamu sudah bergabung.</p>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'explore.leave_session',
+                            session_id=study.id
+                        ) }}"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ session['explore_csrf'] }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="button leave-button"
+                        >
+                            Leave Session
+                        </button>
+
+                    </form>
+
+
+                {% elif study.status == "Open"
+                    and study.participant_count < study.capacity %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'explore.join_session',
+                            session_id=study.id
+                        ) }}"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ session['explore_csrf'] }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="button"
+                        >
+                            Join Session →
+                        </button>
+
+                    </form>
+
+
+                {% else %}
+
+                    <button
+                        type="button"
+                        class="session-disabled"
+                        disabled
+                    >
+
+                        {% if study.status != "Open" %}
+                            Session Closed
+                        {% else %}
+                            Session Full
+                        {% endif %}
+
                     </button>
 
-                </form>
+                {% endif %}
 
+            </div>
 
-            {% else %}
+        </article>
 
-                <button
-                    type="button"
-                    class="explore-disabled"
-                    disabled
-                >
-                    Tidak Tersedia
-                </button>
-
-            {% endif %}
-
-        </div>
 
         {% else %}
 
-        <div class="feature-card">
+        <!-- EMPTY STATE -->
+
+        <div class="explore-empty">
+
+            <div class="explore-empty-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7">
+
+                    <circle cx="10" cy="10" r="7"/>
+                    <path d="m15 15 6 6"/>
+
+                </svg>
+
+            </div>
 
             <h3>Tidak ada sesi ditemukan</h3>
 
             <p>
-                Coba gunakan kata kunci atau mode
-                belajar yang berbeda.
+                Coba gunakan kata kunci atau
+                mode belajar yang berbeda.
             </p>
+
+            <a
+                href="{{ url_for('explore.explore') }}"
+                class="button"
+            >
+                Reset Filter
+            </a>
 
         </div>
 
