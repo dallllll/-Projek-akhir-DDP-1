@@ -190,6 +190,7 @@ Automated tests menggunakan database sementara dan akun simulasi khusus pengujia
 .\.venv\Scripts\python.exe test_dashboard.py
 .\.venv\Scripts\python.exe test_toasts.py
 .\.venv\Scripts\python.exe test_profiles.py
+.\.venv\Scripts\python.exe test_study_time.py
 ```
 
 | Test suite | Jumlah pengujian |
@@ -200,7 +201,8 @@ Automated tests menggunakan database sementara dan akun simulasi khusus pengujia
 | Dashboard | 6 |
 | Toast Notification | 8 |
 | Profile & Participants | 8 |
-| **Total** | **61** |
+| Study Session Schedule & WIB | 7 |
+| **Total** | **68** |
 
 Untuk pengujian manual, periksa login SSO, navigasi, tampilan responsif, tema terang/gelap, input lokasi, dan modal konfirmasi. Jalankan ulang semua test suite setelah setiap perubahan kode.
 
