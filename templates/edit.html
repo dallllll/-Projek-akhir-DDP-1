@@ -78,14 +78,14 @@ Edit Session | StudyBuddy
                 <div class="form-group">
 
                     <label for="schedule">
-                        Jadwal Belajar
+                        Jadwal Belajar (WIB)
                     </label>
 
                     <input
                         type="datetime-local"
                         id="schedule"
                         name="schedule"
-                        value="{{ request.form.get('schedule', study.schedule|replace(' ', 'T')) }}"
+                        value="{{ request.form.get('schedule', study.schedule|schedule_input) }}"
                         required
                     >
 

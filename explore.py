@@ -15,7 +15,10 @@ from contextlib import closing
 from database import get_db
 
 
+from study_time import format_schedule
+
 explore_bp = Blueprint("explore", __name__)
+explore_bp.add_app_template_filter(format_schedule, "schedule_wib")
 
 
 # Membuat token keamanan formulir

@@ -1,5 +1,5 @@
 import secrets
-from datetime import datetime
+from study_time import format_schedule, schedule_input, validate_schedule
 
 from flask import Blueprint, render_template
 from flask import request, redirect, url_for, session, abort, flash
@@ -8,6 +8,8 @@ from database import get_db
 from explore import prepare_csrf as prepare_explore_csrf
 
 posts_bp = Blueprint("posts", __name__)
+posts_bp.add_app_template_filter(format_schedule, "schedule_wib")
+posts_bp.add_app_template_filter(schedule_input, "schedule_input")
 
 
 def prepare_csrf():
@@ -25,7 +27,7 @@ def check_csrf():
         abort(403)
 
 
-def validate_form():
+def validate_form(previous_schedule=None):
 
     data = {
         "course": request.form.get("course", "").strip(),
@@ -49,8 +51,10 @@ def validate_form():
         return data, "Jadwal wajib diisi."
 
     try:
-        datetime.fromisoformat(data["schedule"])
-    except ValueError:
+        data["schedule"] = validate_schedule(data["schedule"], previous_schedule)
+    except (ValueError, OverflowError) as exc:
+        if str(exc) == "Jadwal tidak boleh berada di masa lalu.":
+            return data, str(exc)
         return data, "Format jadwal tidak valid."
 
     if data["mode"] not in ["Online", "Offline"]:
@@ -299,7 +303,7 @@ def edit_post(session_id):
                 conn.execute("BEGIN IMMEDIATE")
                 study = get_owned_session(conn, session_id)
 
-                data, error = validate_form()
+                data, error = validate_form(study["schedule"])
                 data["id"] = session_id
 
                 participant_count = conn.execute("""
