@@ -52,6 +52,8 @@ def explore():
 
     search = request.args.get("search", "").strip()
     mode = request.args.get("mode", "").strip()
+    only_available = request.args.get("available", "").strip() == "1"
+    sort = request.args.get("sort", "").strip()
 
     query = """
         SELECT s.*,
@@ -101,7 +103,33 @@ def explore():
     else:
         mode = ""
 
-    query += " ORDER BY s.id DESC"
+    # Filter hanya sesi yang masih memiliki slot kosong
+    if only_available:
+        query += """
+            AND s.status = 'Open'
+            AND (
+                SELECT COUNT(*)
+                FROM participants p
+                WHERE p.session_id = s.id
+            ) < s.capacity
+        """
+
+    # Urutkan sesi belajar
+    if sort == "soonest":
+        query += " ORDER BY datetime(s.schedule) ASC, s.id DESC"
+    elif sort == "spots":
+        query += """
+            ORDER BY (
+                s.capacity - (
+                    SELECT COUNT(*)
+                    FROM participants p
+                    WHERE p.session_id = s.id
+                )
+            ) DESC, s.id DESC
+        """
+    else:
+        sort = ""
+        query += " ORDER BY s.id DESC"
 
     with closing(get_db()) as conn:
         studies = conn.execute(
@@ -113,7 +141,9 @@ def explore():
         "explore.html",
         studies=studies,
         search=search,
-        mode=mode
+        mode=mode,
+        only_available=only_available,
+        sort=sort
     )
 
 
