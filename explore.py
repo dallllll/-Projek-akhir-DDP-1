@@ -177,8 +177,44 @@ def explore():
 
         studies = filtered
 
+    # Rekomendasi berdasarkan riwayat mata kuliah pengguna
+    recommended_only = request.args.get("recommended") == "1"
+
+    with closing(get_db()) as conn:
+        history = conn.execute("""
+            SELECT DISTINCT s.course
+            FROM study_sessions s
+            WHERE s.creator_id = ? OR EXISTS (
+                SELECT 1 FROM participants p
+                WHERE p.session_id = s.id AND p.user_id = ?
+            )
+        """, (user_id, user_id)).fetchall()
+
+    interests = {
+        row["course"].strip().casefold()
+        for row in history
+    }
+
+    recommended_ids = {
+        study["id"]
+        for study in studies
+        if study["course"].strip().casefold() in interests
+        and study["creator_id"] != user_id
+        and not study["is_joined"]
+        and study["status"] == "Open"
+        and study["participant_count"] < study["capacity"]
+    }
+
+    if recommended_only:
+        studies = [
+            study for study in studies
+            if study["id"] in recommended_ids
+        ]
+
     return render_template(
         "explore.html",
+        recommended_ids=recommended_ids,
+        recommended_only=recommended_only,
         study_date=study_date,
         saved_only=saved_only,
         saved_ids=saved_ids,
@@ -387,5 +423,5 @@ def bookmark_session(session_id):
 
     flash("Sesi berhasil disimpan." if action == "save" else "Bookmark dihapus.", "success")
     endpoint = "explore.bookmarks" if request.form.get("return_to") == "bookmarks" else "explore.explore"
-    return redirect(url_for(endpoint, search=request.form.get("search", ""), mode=request.form.get("mode", ""), study_date=request.form.get("study_date", "")))
+    return redirect(url_for(endpoint, search=request.form.get("search", ""), mode=request.form.get("mode", ""), study_date=request.form.get("study_date", ""), recommended=request.form.get("recommended", "")))
 

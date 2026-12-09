@@ -124,6 +124,16 @@
                        value="{{ study_date }}">
             </div>
 
+            <div>
+                <label class="sb-recommend-toggle">
+                    <input type="checkbox"
+                           name="recommended"
+                           value="1"
+                           {% if recommended_only %}checked{% endif %}>
+                    Rekomendasi untuk saya
+                </label>
+            </div>
+
             <div class="explore-filter-actions">
 
                 <button type="submit" class="button">
@@ -179,6 +189,11 @@
             <div class="sb-session-head">
                 <h2>{{ study.course }}</h2>
                 <div class="sb-session-badges">
+                    {% if study.id in recommended_ids %}
+                    <span class="sb-recommended-badge">
+                        Recommended
+                    </span>
+                    {% endif %}
 {% if study.status != "Open" %}
 
                     <span class="session-badge badge-closed">
@@ -293,6 +308,7 @@
                     <input type="hidden" name="search" value="{{ search }}">
                     <input type="hidden" name="mode" value="{{ mode }}">
                     <input type="hidden" name="study_date" value="{{ study_date }}">
+                    <input type="hidden" name="recommended" value="{{ '1' if recommended_only else '' }}">
                     <button type="submit" class="sb-bookmark-button" aria-pressed="{{ 'true' if study.id in saved_ids else 'false' }}" aria-label="{{ 'Hapus bookmark' if study.id in saved_ids else 'Simpan sesi' }}: {{ study.course }}">
                         <svg viewBox="0 0 24 24" fill="{{ 'currentColor' if study.id in saved_ids else 'none' }}" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
                         {{ 'Saved' if study.id in saved_ids else 'Save' }}

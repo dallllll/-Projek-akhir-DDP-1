@@ -229,3 +229,29 @@ html[data-theme] .dashboard-stat {box-shadow:none;}
     width: 100%;
     color: var(--text);
 }
+
+
+/* Personal session recommendations */
+
+.sb-recommended-badge {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sb-recommend-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.sb-layout .explore-filter-form .sb-recommend-toggle input {
+    width: auto;
+    min-height: 0;
+    accent-color: var(--primary);
+}
