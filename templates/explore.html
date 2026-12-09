@@ -121,26 +121,10 @@ Explore | StudyBuddy
 
         <article class="session-card">
 
-            <div class="session-card-top">
-
-                <div class="session-icon">
-
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.7">
-
-                        <path d="M12 7v14"/>
-                        <path d="M3 4c4-1 7 0 9 3
-                                 2-3 5-4 9-3v15
-                                 c-4-1-7 0-9 2
-                                 -2-2-5-3-9-2z"/>
-
-                    </svg>
-
-                </div>
-
-                {% if study.status != "Open" %}
+            <div class="sb-session-head">
+                <h2>{{ study.course }}</h2>
+                <div class="sb-session-badges">
+{% if study.status != "Open" %}
 
                     <span class="session-badge badge-closed">
                         Closed
@@ -159,16 +143,7 @@ Explore | StudyBuddy
                     </span>
 
                 {% endif %}
-
-            </div>
-
-
-            <h2>{{ study.course }}</h2>
-
-
-            <div>
-
-                <span class="session-badge badge-mode">
+<span class="session-badge badge-mode">
                     {{ study.mode }}
                 </span>
 
@@ -179,7 +154,7 @@ Explore | StudyBuddy
                     </span>
 
                 {% endif %}
-
+                </div>
             </div>
 
 
@@ -229,6 +204,8 @@ Explore | StudyBuddy
 
             <!-- PARTICIPANT CAPACITY -->
 
+            <p class="session-description">{{ study.description }}</p>
+
             <div class="capacity-heading">
 
                 <span>Participants</span>
@@ -248,9 +225,6 @@ Explore | StudyBuddy
                 aria-label="Kapasitas peserta"
             >
             </progress>
-
-
-            <p class="session-description">{{ study.description }}</p>
 
 
             <!-- SESSION ACTIONS -->
