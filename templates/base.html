@@ -108,6 +108,7 @@
             <summary aria-label="Menu akun"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span><span class="sb-account-label">Akun saya</span><span aria-hidden="true">⌄</span></summary>
             <div class="sb-account-menu">
                 <a href="{{ url_for('posts.profile') }}">Profile</a>
+                {% if '/bookmarks' in available_paths %}<a href="{{ url_for('explore.bookmarks') }}">Bookmarks</a>{% endif %}
                 <form method="POST" action="{{ url_for('logout') }}">
                     <input type="hidden" name="csrf_token" value="{{ session.get('logout_csrf') }}">
                     <button type="submit" class="logout-button">Logout</button>

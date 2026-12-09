@@ -100,3 +100,12 @@ html[data-theme] .dashboard-stat {box-shadow:none;}
 }
 @media(max-width:380px){.sb-topbar.topbar{flex-wrap:wrap}.sb-controls{margin-left:auto}.sb-create.button{font-size:12px}.sb-logo{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important;}}
+
+/* Personal bookmarks */
+.sb-list-tabs {display:flex;gap:16px;margin:12px 0 8px;border-bottom:1px solid var(--border);}
+.sb-list-tabs a {padding:8px 3px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;}
+.sb-list-tabs a[aria-current="page"] {color:var(--primary);border-bottom-color:var(--primary);}
+.sb-layout .session-actions .sb-bookmark-form {margin:0;}
+.sb-bookmark-button {display:inline-flex;align-items:center;gap:6px;background:var(--surface);color:var(--primary);border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:14px;font-weight:600;}
+.sb-bookmark-button[aria-pressed="true"],.sb-bookmark-button:hover {background:var(--primary-light);}
+.sb-bookmark-button svg {width:18px;height:18px;}
