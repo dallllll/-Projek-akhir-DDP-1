@@ -101,6 +101,14 @@
         {% if '/my-sessions' in available_paths %}
         <a href="/my-sessions" class="sb-nav-link{% if request.path == '/my-sessions' or request.path.startswith('/edit/') %} active{% endif %}" {% if request.path == '/my-sessions' %}aria-current="page"{% endif %}>My Sessions</a>
         {% endif %}
+    
+        {% if '/calendar' in available_paths %}
+        <a href="{{ url_for('posts.study_calendar') }}"
+           class="sb-nav-link{% if request.path == '/calendar' %} active{% endif %}"
+           {% if request.path == '/calendar' %}aria-current="page"{% endif %}>
+            Calendar
+        </a>
+        {% endif %}
     </nav>
     <div class="topbar-right sb-controls">
         {% if '/create' in available_paths %}<a href="/create" class="button sb-create" {% if request.path == '/create' %}aria-current="page"{% endif %}>Create Post</a>{% endif %}

@@ -109,3 +109,111 @@ html[data-theme] .dashboard-stat {box-shadow:none;}
 .sb-bookmark-button {display:inline-flex;align-items:center;gap:6px;background:var(--surface);color:var(--primary);border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:14px;font-weight:600;}
 .sb-bookmark-button[aria-pressed="true"],.sb-bookmark-button:hover {background:var(--primary-light);}
 .sb-bookmark-button svg {width:18px;height:18px;}
+
+/* Monthly Study Calendar */
+
+.sb-calendar .cal-heading,
+.cal-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.sb-calendar h1 {
+    font-size: clamp(26px, 3vw, 38px);
+}
+
+.sb-calendar p,
+.cal-agenda time {
+    color: var(--muted);
+}
+
+.cal-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.cal-toolbar nav {
+    display: flex;
+    gap: 8px;
+}
+
+.cal-toolbar nav a {
+    padding: 6px 13px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--primary);
+}
+
+.cal-scroll {
+    overflow-x: auto;
+}
+
+.cal-grid {
+    width: 100%;
+    min-width: 630px;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.cal-grid th,
+.cal-grid td {
+    border: 1px solid var(--border);
+    padding: 9px;
+}
+
+.cal-grid td {
+    height: 100px;
+    vertical-align: top;
+}
+
+.cal-grid th {
+    color: var(--muted);
+}
+
+.cal-today {
+    background: var(--primary-light);
+}
+
+.cal-event {
+    display: block;
+    margin-top: 6px;
+    padding: 5px 7px;
+    border-radius: 5px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.cal-agenda article {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-top: 1px solid var(--border);
+    padding: 12px 0;
+    scroll-margin-top: 100px;
+}
+
+.cal-agenda time {
+    min-width: 120px;
+    font-size: 14px;
+}
+
+@media(max-width: 600px) {
+    .cal-panel {
+        padding: 12px;
+    }
+
+    .cal-agenda article {
+        align-items: flex-start;
+        gap: 6px;
+        flex-direction: column;
+    }
+}
