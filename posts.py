@@ -424,3 +424,81 @@ def delete_post(session_id):
 
     flash("Sesi belajar berhasil dihapus.", "success")
     return redirect(url_for("posts.my_sessions"))
+
+
+@posts_bp.route("/calendar")
+def study_calendar():
+    from calendar import Calendar
+    from datetime import date, datetime
+    from contextlib import closing
+    from study_time import WIB, MONTHS, parse_schedule
+
+    if not session.get("user_id"):
+        return redirect("/")
+
+    today = datetime.now(WIB).date()
+
+    try:
+        selected = datetime.strptime(
+            request.args.get("month", today.strftime("%Y-%m")),
+            "%Y-%m"
+        ).date()
+
+        if not 1901 <= selected.year <= 9998:
+            raise ValueError
+
+    except ValueError:
+        selected = today.replace(day=1)
+
+    previous = date(
+        selected.year - (selected.month == 1),
+        12 if selected.month == 1 else selected.month - 1,
+        1
+    )
+
+    following = date(
+        selected.year + (selected.month == 12),
+        1 if selected.month == 12 else selected.month + 1,
+        1
+    )
+
+    uid = session["user_id"]
+
+    with closing(get_db()) as conn:
+        rows = conn.execute("""
+            SELECT s.* FROM study_sessions s
+            WHERE s.creator_id = ? OR EXISTS (
+                SELECT 1 FROM participants p
+                WHERE p.session_id = s.id AND p.user_id = ?
+            )
+        """, (uid, uid)).fetchall()
+
+    events = []
+
+    for row in rows:
+        try:
+            dt = parse_schedule(row["schedule"])
+        except (ValueError, TypeError, OverflowError):
+            continue
+
+        if (dt.year, dt.month) == (selected.year, selected.month):
+            events.append((dt, row))
+
+    events.sort(key=lambda item: (item[0], item[1]["id"]))
+
+    by_day = {}
+
+    for dt, row in events:
+        by_day.setdefault(dt.day, []).append((dt, row))
+
+    return render_template(
+        "calendar.html",
+        weeks=Calendar().monthdayscalendar(selected.year, selected.month),
+        by_day=by_day,
+        events=events,
+        month_label=f"{MONTHS[selected.month - 1]} {selected.year}",
+        previous=previous.strftime("%Y-%m"),
+        following=following.strftime("%Y-%m"),
+        current=today.strftime("%Y-%m"),
+        today_day=today.day if (selected.year, selected.month) == (today.year, today.month) else 0
+    )

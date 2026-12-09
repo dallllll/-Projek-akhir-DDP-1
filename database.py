@@ -50,6 +50,16 @@ def init_db():
         );
     """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS bookmarks (
+            user_id INTEGER NOT NULL,
+            session_id INTEGER NOT NULL,
+            PRIMARY KEY (user_id, session_id),
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (session_id) REFERENCES study_sessions(id) ON DELETE CASCADE
+        )
+    """)
+
     conn.commit()
     conn.close()
 
