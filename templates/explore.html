@@ -116,6 +116,14 @@
 
             </div>
 
+            <div>
+                <label for="study_date">Tanggal Belajar</label>
+                <input type="date"
+                       id="study_date"
+                       name="study_date"
+                       value="{{ study_date }}">
+            </div>
+
             <div class="explore-filter-actions">
 
                 <button type="submit" class="button">
@@ -284,6 +292,7 @@
                     <input type="hidden" name="return_to" value="{{ 'bookmarks' if saved_only else 'explore' }}">
                     <input type="hidden" name="search" value="{{ search }}">
                     <input type="hidden" name="mode" value="{{ mode }}">
+                    <input type="hidden" name="study_date" value="{{ study_date }}">
                     <button type="submit" class="sb-bookmark-button" aria-pressed="{{ 'true' if study.id in saved_ids else 'false' }}" aria-label="{{ 'Hapus bookmark' if study.id in saved_ids else 'Simpan sesi' }}: {{ study.course }}">
                         <svg viewBox="0 0 24 24" fill="{{ 'currentColor' if study.id in saved_ids else 'none' }}" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
                         {{ 'Saved' if study.id in saved_ids else 'Save' }}

@@ -1,4 +1,6 @@
 import secrets
+from datetime import date
+from study_time import parse_schedule
 
 from flask import (
     Blueprint,
@@ -53,6 +55,12 @@ def explore():
 
     search = request.args.get("search", "").strip()
     mode = request.args.get("mode", "").strip()
+    study_date = request.args.get("study_date", "").strip()
+
+    try:
+        study_date = date.fromisoformat(study_date).isoformat() if study_date else ""
+    except ValueError:
+        study_date = ""
     only_available = request.args.get("available", "").strip() == "1"
     sort = request.args.get("sort", "").strip()
 
@@ -154,8 +162,24 @@ def explore():
             )
         }
 
+    # Filter tanggal menggunakan zona waktu WIB
+    if study_date:
+        filtered = []
+
+        for study in studies:
+            try:
+                schedule = parse_schedule(study["schedule"])
+            except (ValueError, TypeError, OverflowError):
+                continue
+
+            if schedule.date().isoformat() == study_date:
+                filtered.append(study)
+
+        studies = filtered
+
     return render_template(
         "explore.html",
+        study_date=study_date,
         saved_only=saved_only,
         saved_ids=saved_ids,
         listing_endpoint="explore.bookmarks" if saved_only else "explore.explore",
@@ -363,5 +387,5 @@ def bookmark_session(session_id):
 
     flash("Sesi berhasil disimpan." if action == "save" else "Bookmark dihapus.", "success")
     endpoint = "explore.bookmarks" if request.form.get("return_to") == "bookmarks" else "explore.explore"
-    return redirect(url_for(endpoint, search=request.form.get("search", ""), mode=request.form.get("mode", "")))
+    return redirect(url_for(endpoint, search=request.form.get("search", ""), mode=request.form.get("mode", ""), study_date=request.form.get("study_date", "")))
 
