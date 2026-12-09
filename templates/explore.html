@@ -82,6 +82,36 @@ Explore | StudyBuddy
 
             </div>
 
+            <div>
+
+                <label for="sort">
+                    Urutkan
+                </label>
+
+                <select id="sort" name="sort">
+
+                    <option value="">
+                        Terbaru
+                    </option>
+
+                    <option value="soonest"
+                        {% if sort == "soonest" %}
+                            selected
+                        {% endif %}>
+                        Jadwal Terdekat
+                    </option>
+
+                    <option value="spots"
+                        {% if sort == "spots" %}
+                            selected
+                        {% endif %}>
+                        Slot Terbanyak
+                    </option>
+
+                </select>
+
+            </div>
+
             <div class="explore-filter-actions">
 
                 <button type="submit" class="button">
@@ -96,6 +126,19 @@ Explore | StudyBuddy
                 </a>
 
             </div>
+
+            <label class="explore-checkbox" for="available">
+                <input
+                    type="checkbox"
+                    id="available"
+                    name="available"
+                    value="1"
+                    {% if only_available %}
+                        checked
+                    {% endif %}
+                >
+                <span>Hanya tampilkan sesi yang masih tersedia</span>
+            </label>
 
         </form>
 
