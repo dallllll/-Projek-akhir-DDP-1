@@ -1,187 +1,262 @@
 # StudyBuddy — Fasilkom UI
 
-Study together, grow together.
+> Study together, grow together.
 
 StudyBuddy adalah aplikasi web untuk membantu mahasiswa Fasilkom Universitas Indonesia menemukan teman belajar, membuat sesi belajar bersama, dan mengelola kegiatan belajar secara terorganisasi.
 
-Proyek ini dikembangkan sebagai Proyek Akhir Dasar-Dasar Pemrograman 1 (DDP 1).
+Aplikasi ini dikembangkan sebagai Proyek Akhir Dasar-Dasar Pemrograman 1 (DDP 1).
 
-## Live Website
+## Latar Belakang
 
-https://studybuddy-fasilkom.alwaysdata.net
+Mahasiswa sering membutuhkan teman belajar untuk memahami materi perkuliahan, mengerjakan latihan, dan mempersiapkan ujian.
+
+Namun, menemukan teman belajar yang memiliki mata kuliah, jadwal, dan kebutuhan belajar yang sesuai tidak selalu mudah.
+
+StudyBuddy menyediakan tempat terpusat bagi mahasiswa untuk membuat dan menemukan sesi belajar bersama.
 
 ## Tujuan
 
-- Memudahkan mahasiswa menemukan sesi belajar berdasarkan mata kuliah dan mode belajar.
-- Memfasilitasi pembuatan dan pengelolaan sesi belajar bersama.
-- Menyediakan informasi kapasitas peserta dan jadwal belajar secara terpusat.
-- Menerapkan konsep pemrograman Python, pengelolaan database, pengembangan aplikasi web, serta kolaborasi menggunakan Git.
+- Mempermudah mahasiswa menemukan teman belajar.
+- Memfasilitasi pembuatan sesi belajar bersama.
+- Menyediakan informasi jadwal dan kapasitas peserta.
+- Menerapkan konsep pemrograman Python dalam aplikasi web.
 
-## Fitur utama
+## Fitur Utama
 
 | Fitur | Deskripsi |
-| --- | --- |
-| SSO UI | Autentikasi melalui CAS SSO Universitas Indonesia. |
-| Dashboard | Statistik sesi tersedia, sesi yang dibuat, sesi yang diikuti, serta jadwal belajar mendatang dalam WIB. |
-| Explore | Pencarian berdasarkan mata kuliah dan filter mode Online atau Offline. |
-| Create Post | Membuat sesi berdasarkan mata kuliah, jadwal, mode, lokasi, kapasitas, dan deskripsi. |
-| Smart Location | Lokasi otomatis menjadi Online untuk sesi online. Pada mode offline, pengguna memasukkan nama lokasi belajar publik. |
-| Join & Leave | Bergabung atau keluar dari sesi dengan pemeriksaan status dan kapasitas peserta. |
-| My Sessions | Menampilkan sesi buatan sendiri dan sesi milik orang lain yang diikuti dalam dua tab terpisah. |
-| Edit, Close, Reopen, Delete | Mengelola sesi belajar sendiri dengan pengecekan hak akses pemilik. |
-| Dark Mode | Tema terang dan gelap yang disimpan pada browser. |
-| Responsive Design | Antarmuka yang menyesuaikan ukuran layar desktop dan perangkat seluler. |
-| Toast Notification | Memberikan feedback hasil tindakan pengguna. |
-| Confirmation Modal | Meminta konfirmasi sebelum menghapus atau meninggalkan sesi belajar. |
-
-| Profile | Pengaturan nama akun dan privasi. |
-| View Participants | Daftar peserta untuk pembuat sesi sesuai izin peserta. |
-| Koordinasi | Petunjuk kanal koordinasi belajar pada deskripsi. |
+|---|---|
+| SSO UI | Login menggunakan akun Universitas Indonesia |
+| Dashboard | Statistik dan jadwal belajar mendatang |
+| Explore | Pencarian dan filter sesi belajar |
+| Create Post | Membuat sesi belajar baru |
+| Smart Location | Lokasi berdasarkan mode belajar |
+| Join & Leave | Bergabung dan keluar dari sesi |
+| My Sessions | Mengelola sesi yang dibuat dan diikuti |
+| Edit & Delete | Mengubah dan menghapus sesi |
+| Close & Reopen | Mengatur status pendaftaran |
+| Profile | Mengatur nama akun dan privasi |
+| WIB Schedule | Menampilkan jadwal dalam WIB |
+| Dark Mode | Tema terang dan gelap |
+| Responsive Design | Tampilan adaptif pada berbagai perangkat |
+| Toast Notification | Notifikasi hasil tindakan |
+| Confirmation Modal | Konfirmasi sebelum tindakan tertentu |
 
 ## Teknologi
 
-- **Backend:** Python dan Flask.
-- **Frontend:** HTML, CSS, JavaScript, dan Jinja2.
-- **Database:** SQLite.
-- **Authentication:** CAS SSO UI, validasi tiket, dan Flask session.
-- **Configuration:** environment variables dan python-dotenv.
-- **Version control:** Git dan GitHub.
+| Teknologi | Fungsi |
+|---|---|
+| Python | Bahasa pemrograman utama |
+| Flask | Framework aplikasi web |
+| SQLite | Penyimpanan data |
+| Jinja2 | Menghubungkan data Python dengan HTML |
+| HTML | Struktur halaman |
+| CSS | Desain antarmuka |
+| JavaScript | Interaksi pengguna |
+| CAS SSO UI | Autentikasi pengguna |
+| Git dan GitHub | Version control dan kolaborasi |
 
-## Struktur proyek
+## Penerapan Konsep Baru
+
+### Flask
+
+Flask digunakan untuk menghubungkan permintaan pengguna dengan fungsi Python melalui routing.
+
+Program dibagi menjadi beberapa modul menggunakan Blueprint agar kode lebih mudah dikelola.
+
+### SQLite
+
+SQLite digunakan untuk menyimpan data pengguna, sesi belajar, keanggotaan, dan profil secara persisten.
+
+SQLite dipilih karena sederhana dan tidak memerlukan server database terpisah.
+
+### CAS SSO UI
+
+Autentikasi menggunakan sistem Single Sign-On UI.
+
+Pengguna memasukkan kredensial pada halaman resmi SSO UI. StudyBuddy menerima dan memvalidasi tiket autentikasi untuk membuat sesi login pengguna.
+
+### Jinja2
+
+Jinja2 digunakan untuk menampilkan data dari backend Python ke halaman HTML secara dinamis.
+
+## Arsitektur Program
+
+```mermaid
+flowchart TD
+    A[Browser] --> B[Flask]
+    B --> C[Authentication]
+    B --> D[Dashboard]
+    B --> E[Session Management]
+    B --> F[Explore]
+    C --> G[(SQLite)]
+    D --> G
+    E --> G
+    F --> G
+    B --> H[HTML dan Jinja2]
+    H --> A
+```
+
+## Struktur Repository
 
 ```text
 -Projek-akhir-DDP-1/
+├── docs/
+├── static/
+├── templates/
 ├── app.py
 ├── auth.py
 ├── database.py
 ├── dashboard.py
 ├── explore.py
 ├── posts.py
-├── requirements.txt
+├── study_time.py
 ├── test_posts.py
 ├── test_explore.py
 ├── test_my_sessions.py
 ├── test_dashboard.py
 ├── test_toasts.py
-├── static/
-│   ├── style.css
-│   ├── explore.css
-│   ├── posts.css
-│   ├── theme.css
-│   ├── toast.css
-│   ├── confirm.css
-│   ├── ui.js
-│   ├── location.js
-│   ├── toast.js
-│   └── confirm.js
-├── templates/
-│   ├── base.html
-│   ├── login.html
-│   ├── index.html
-│   ├── explore.html
-│   ├── create.html
-│   ├── edit.html
-│   └── my_sessions.html
+├── test_profiles.py
+├── test_study_time.py
+├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-### Pembagian modul
+## Pembagian Modul
 
-| Modul | Tanggung jawab |
-| --- | --- |
-| `app.py` | Inisialisasi Flask, konfigurasi, registrasi blueprint, halaman utama, logout. |
-| `auth.py` | Integrasi SSO UI dan autentikasi pengguna. |
-| `database.py` | Koneksi SQLite dan pembuatan tabel. |
-| `posts.py` | Pembuatan, validasi, dan pengelolaan sesi belajar. |
-| `explore.py` | Pencarian, filter, join, dan leave. |
-| `dashboard.py` | Perhitungan statistik dan jadwal mendatang. |
+| Modul | Tanggung Jawab |
+|---|---|
+| app.py | Inisialisasi dan konfigurasi Flask |
+| auth.py | Autentikasi SSO UI |
+| database.py | Koneksi dan struktur database |
+| dashboard.py | Statistik dan jadwal mendatang |
+| explore.py | Pencarian, filter, join, dan leave |
+| posts.py | Pengelolaan sesi dan profil |
+| study_time.py | Validasi dan format jadwal WIB |
+| templates/ | Template halaman HTML |
+| static/ | CSS dan JavaScript |
+| docs/ | Dokumentasi proyek |
 
-## Instalasi dan menjalankan aplikasi
+## Instalasi
 
-### 1. Clone repositori
+Pastikan Python dan Git telah terpasang.
 
-Pastikan Python dan Git telah terpasang. Buka terminal dan clone repositori menggunakan URL yang tersedia di GitHub, lalu masuk ke folder proyek.
+### 1. Clone Repository
 
 ```powershell
 git clone https://github.com/dallllll/-Projek-akhir-DDP-1.git
 cd "-Projek-akhir-DDP-1"
 ```
 
-Repositori privat memerlukan akun GitHub dengan akses yang sesuai.
-
-### 2. Buat virtual environment dan instal dependensi
+### 2. Membuat Virtual Environment
 
 ```powershell
 python -m venv .venv
+```
+
+### 3. Menginstal Dependencies
+
+```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 3. Konfigurasi environment
+### 4. Konfigurasi Environment
 
-Buat file `.env` di root proyek. Untuk menghasilkan secret key acak secara lokal:
+Buat secret key menggunakan perintah berikut:
 
 ```powershell
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Isi file `.env` menggunakan hasil tersebut:
+Buat file bernama `.env` pada folder utama proyek.
+
+Isi dengan konfigurasi berikut:
 
 ```dotenv
 SECRET_KEY=ganti_dengan_secret_key_acak
 SSO_SERVICE_URL=http://127.0.0.1:5000/sso/callback
 ```
 
-Gunakan secret key unik dan jangan membagikannya. File `.env` dan database lokal tidak boleh dimasukkan ke repositori.
+Ganti nilai SECRET_KEY dengan hasil dari perintah sebelumnya.
 
-Aplikasi menggunakan URL callback ini untuk autentikasi CAS SSO UI. Pengguna memasukkan kredensial pada halaman SSO UI resmi, bukan pada StudyBuddy.
+Jangan membagikan secret key atau memasukkan file `.env` ke GitHub.
 
-### 4. Jalankan aplikasi
+### 5. Menjalankan Aplikasi
 
 ```powershell
 .\.venv\Scripts\python.exe app.py
 ```
 
-Buka [http://127.0.0.1:5000](http://127.0.0.1:5000).
+Buka browser dan akses:
 
-Database SQLite akan dibuat otomatis apabila belum tersedia. Hentikan server dengan `Ctrl + C`.
+http://127.0.0.1:5000
 
-## Alur penggunaan
+Database akan dibuat secara otomatis apabila belum tersedia.
 
-1. Login menggunakan akun SSO UI.
-2. Buka Explore untuk melihat dan mencari sesi belajar.
-3. Bergabung pada sesi yang sesuai, atau gunakan Create Post untuk membuat sesi sendiri.
-4. Buka My Sessions untuk melihat sesi yang dibuat dan diikuti.
-5. Pemilik sesi dapat mengedit, menutup, membuka kembali, atau menghapus sesinya. Peserta dapat meninggalkan sesi.
-6. Gunakan halaman Home untuk melihat ringkasan kegiatan dan jadwal mendatang.
+Aplikasi dijalankan secara lokal. Pengguna memerlukan koneksi internet dan akun SSO UI untuk melakukan login.
 
-## Struktur database
+Untuk menghentikan aplikasi, tekan Ctrl + C.
 
-Aplikasi menggunakan empat tabel utama:
+## Alur Penggunaan
 
-- `users`: menyimpan identitas pengguna berdasarkan username SSO.
-- `study_sessions`: menyimpan informasi sesi belajar.
-- `participants`: menghubungkan pengguna dengan sesi yang diikuti.
+1. Login menggunakan SSO UI.
+2. Lihat ringkasan kegiatan pada Dashboard.
+3. Cari sesi melalui Explore.
+4. Bergabung dengan sesi atau buat sesi sendiri.
+5. Kelola sesi melalui My Sessions.
+6. Atur preferensi nama akun melalui Profile.
+7. Logout setelah selesai menggunakan aplikasi.
 
-- `user_profiles`: menyimpan nama akun dan pengaturan privasi.
+## Struktur Database
 
-Satu pengguna dapat mengikuti beberapa sesi dan satu sesi dapat memiliki beberapa peserta. Pembuat sesi otomatis menjadi peserta pertama. Penghapusan sesi juga menghapus data keanggotaan terkait melalui foreign key dengan ON DELETE CASCADE.
+StudyBuddy menggunakan empat tabel utama:
 
-## Validasi dan keamanan
+| Tabel | Fungsi |
+|---|---|
+| users | Menyimpan identitas pengguna |
+| study_sessions | Menyimpan informasi sesi belajar |
+| participants | Menghubungkan pengguna dengan sesi |
+| user_profiles | Menyimpan nama akun dan pengaturan privasi |
 
-- Autentikasi menggunakan CAS SSO UI dan validasi tiket.
-- Formulir yang mengubah data menggunakan metode POST dan token CSRF.
-- Pemilik sesi diperiksa sebelum perubahan atau penghapusan data.
-- Query database menggunakan parameter SQL untuk memisahkan input pengguna dari perintah SQL.
-- Kuota sesi dibatasi antara 2 dan 20 peserta, termasuk pembuat.
-- Sistem mencegah join ganda, join pada sesi penuh atau tertutup, dan pemilik meninggalkan sesi sendiri.
-- Secret key, konfigurasi lokal, dan database tidak disimpan di GitHub.
+Satu pengguna dapat mengikuti beberapa sesi belajar, dan satu sesi dapat memiliki beberapa peserta.
 
-Pengguna diharapkan memilih tempat belajar publik untuk sesi offline dan tidak menuliskan informasi kontak pribadi pada deskripsi.
+Pembuat sesi otomatis terdaftar sebagai peserta pertama.
+
+Penghapusan sesi juga menghapus data keanggotaan terkait melalui foreign key dengan ON DELETE CASCADE.
+
+## Validasi dan Keamanan
+
+- Autentikasi menggunakan CAS SSO UI.
+- Validasi tiket autentikasi.
+- Perlindungan CSRF pada tindakan yang mengubah data.
+- Pemeriksaan hak akses pemilik sesi.
+- Penggunaan parameter SQL pada query database.
+- Validasi kapasitas antara 2 sampai 20 peserta.
+- Pencegahan join ganda.
+- Pencegahan join pada sesi penuh atau tertutup.
+- Validasi jadwal belajar.
+- Pengaturan privasi nama akun.
+
+Secret key, database lokal, dan virtual environment tidak disimpan dalam repository GitHub.
 
 ## Pengujian
 
-Automated tests menggunakan database sementara dan akun simulasi khusus pengujian; tidak memerlukan login SSO nyata.
+StudyBuddy memiliki 68 skenario pengujian otomatis.
+
+| Pengujian | Jumlah | Hasil |
+|---|---:|---|
+| Post Management | 16 | PASS |
+| Explore | 15 | PASS |
+| My Sessions | 8 | PASS |
+| Dashboard | 6 | PASS |
+| Toast Notifications | 8 | PASS |
+| Profile | 8 | PASS |
+| Study Time | 7 | PASS |
+| **Total** | **68** | **PASS** |
+
+Seluruh pengujian otomatis berhasil dijalankan pada pengujian lokal terakhir tanggal 9 Desember 2026.
+
+Untuk menjalankan seluruh test suite:
 
 ```powershell
 .\.venv\Scripts\python.exe test_posts.py
@@ -193,40 +268,34 @@ Automated tests menggunakan database sementara dan akun simulasi khusus pengujia
 .\.venv\Scripts\python.exe test_study_time.py
 ```
 
-| Test suite | Jumlah pengujian |
-| --- | ---: |
-| Post Management & Smart Location | 16 |
-| Explore, Search, Filter, Join & Leave | 15 |
-| Created & Joined Sessions | 8 |
-| Dashboard | 6 |
-| Toast Notification | 8 |
-| Profile & Participants | 8 |
-| Study Session Schedule & WIB | 7 |
-| **Total** | **68** |
+## Dokumentasi
 
-Untuk pengujian manual, periksa login SSO, navigasi, tampilan responsif, tema terang/gelap, input lokasi, dan modal konfirmasi. Jalankan ulang semua test suite setelah setiap perubahan kode.
+- [Fitur Explore](docs/explore.md)
+- [Alur Sesi Belajar](docs/session-flow.md)
+- [Panduan Pengguna](docs/user-guide.md)
+- [Dokumentasi Pengujian](docs/testing.md)
 
-## Kontribusi tim
+## Kontribusi Tim
 
-| Anggota | Tanggung jawab utama |
-| --- | --- |
-| Aji | Fondasi Flask, SSO UI, struktur database, dan layout awal. |
-| Hana | Explore, pencarian, filter, join dan leave, serta pengujian fitur terkait. |
-| Asridal (Ridal) | Create Post, pengelolaan sesi belajar, pengujian, integrasi, dan finalisasi UI/UX serta fitur tambahan. |
+| Anggota | Kontribusi Utama |
+|---|---|
+| Dwisunu Aji | Fondasi Flask, autentikasi SSO, database, dan layout awal |
+| Hana | Explore, pencarian, filter, join, leave, dan dokumentasi |
+| Muh. Asridal Zainal | Create Post, pengelolaan sesi, integrasi, testing, dan finalisasi UI/UX |
 
-Pengembangan dilakukan melalui branch Git masing-masing dan proses pull request untuk penggabungan ke branch utama.
+Pengembangan dilakukan secara kolaboratif menggunakan Git dan GitHub melalui branch masing-masing anggota.
 
-## Deployment
+## Branch Repository
 
-Hosting: alwaysdata, Python WSGI 3.14, HTTPS, dan SQLite persisten.
-
-Live URL: https://studybuddy-fasilkom.alwaysdata.net
-
-
-Untuk deployment, gunakan server yang mendukung aplikasi Python/WSGI, HTTPS, penyimpanan SQLite yang persisten, dan koneksi keluar ke server CAS UI. Atur `SECRET_KEY` dan `SSO_SERVICE_URL` melalui environment server sesuai domain publik yang digunakan.
-
-URL callback publik perlu diuji dengan SSO UI sebelum aplikasi dinyatakan siap digunakan secara online. Development server Flask digunakan hanya untuk pengembangan lokal.
+| Branch | Fungsi |
+|---|---|
+| main | Versi utama aplikasi |
+| sso-auth-layout | Pengembangan autentikasi dan fondasi |
+| explore-filter | Pengembangan Explore |
+| create-post | Pengembangan pengelolaan sesi |
 
 ---
 
-**StudyBuddy Fasilkom UI — Proyek Akhir DDP 1**
+**StudyBuddy Fasilkom UI**
+
+Proyek Akhir Dasar-Dasar Pemrograman 1
