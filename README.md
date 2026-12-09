@@ -299,3 +299,42 @@ Pengembangan dilakukan secara kolaboratif menggunakan Git dan GitHub melalui bra
 **StudyBuddy Fasilkom UI**
 
 Proyek Akhir Dasar-Dasar Pemrograman 1
+## Pembaruan UI/UX dan Fitur
+
+### UI/UX
+- Navigasi horizontal dengan desain responsif.
+- Tampilan kartu sesi belajar yang lebih informatif.
+- Menu akun yang terintegrasi dengan profil dan bookmark.
+- Dukungan light mode dan dark mode.
+
+### Personal Bookmark
+Pengguna dapat menyimpan sesi belajar tanpa harus bergabung.
+Bookmark bersifat pribadi dan tersimpan di database SQLite.
+
+### Study Calendar
+Pengguna dapat melihat jadwal sesi yang dibuat maupun diikuti
+melalui kalender bulanan dan daftar agenda dalam zona waktu WIB.
+
+### Komponen Tambahan
+
+| File | Fungsi |
+|---|---|
+| static/campus.css | Desain antarmuka aplikasi |
+| templates/calendar.html | Tampilan kalender belajar |
+| test_bookmarks.py | Pengujian fitur bookmark |
+| test_calendar.py | Pengujian fitur kalender |
+
+### Endpoint Tambahan
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | /bookmarks | Menampilkan sesi tersimpan |
+| POST | /explore/<session_id>/bookmark | Menyimpan atau menghapus bookmark |
+| GET | /calendar | Menampilkan kalender pribadi |
+
+### Pengujian Tambahan
+
+- Pengujian sebelumnya: 68 skenario.
+- Bookmark: 8 skenario.
+- Calendar: 4 skenario.
+- Total: 80 skenario pengujian.
