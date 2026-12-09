@@ -36,9 +36,26 @@
 
 .explore-filter-form {
     display: grid;
-    grid-template-columns: 2fr 1fr auto;
+    grid-template-columns: 2fr 1fr 1fr auto;
     gap: 16px;
     align-items: end;
+}
+
+.explore-checkbox {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+.explore-checkbox input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    accent-color: var(--primary);
 }
 
 .explore-filter-actions {
@@ -244,10 +261,14 @@
 .session-actions {
     margin-top: auto;
     padding-top: 15px;
+    display: grid;
+    gap: 10px;
 }
 
-.session-actions .button {
+.session-actions .button,
+.session-actions .calendar-button {
     width: 100%;
+    text-align: center;
 }
 
 .session-actions p {

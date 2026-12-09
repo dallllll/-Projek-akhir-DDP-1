@@ -338,3 +338,13 @@ melalui kalender bulanan dan daftar agenda dalam zona waktu WIB.
 - Bookmark: 8 skenario.
 - Calendar: 4 skenario.
 - Total: 80 skenario pengujian.
+
+## Advanced Explore Features
+
+- Filter tanggal belajar dalam WIB.
+- Filter ketersediaan kuota.
+- Sorting berdasarkan jadwal terdekat dan sisa kuota.
+- Rekomendasi berdasarkan riwayat mata kuliah pengguna.
+- Kombinasi pencarian dan filter.
+
+Fitur tambahan diuji melalui test_advanced_explore.py dengan 9 skenario pengujian.

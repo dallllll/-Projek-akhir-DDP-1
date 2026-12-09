@@ -217,3 +217,41 @@ html[data-theme] .dashboard-stat {box-shadow:none;}
         flex-direction: column;
     }
 }
+
+
+/* Responsive Explore filters */
+.sb-layout .explore-filter-form {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 12px;
+}
+
+.sb-layout .explore-filter-form input[type="date"] {
+    width: 100%;
+    color: var(--text);
+}
+
+
+/* Personal session recommendations */
+
+.sb-recommended-badge {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sb-recommend-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.sb-layout .explore-filter-form .sb-recommend-toggle input {
+    width: auto;
+    min-height: 0;
+    accent-color: var(--primary);
+}

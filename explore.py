@@ -1,4 +1,6 @@
 import secrets
+from datetime import date
+from study_time import parse_schedule
 
 from flask import (
     Blueprint,
@@ -53,6 +55,14 @@ def explore():
 
     search = request.args.get("search", "").strip()
     mode = request.args.get("mode", "").strip()
+    study_date = request.args.get("study_date", "").strip()
+
+    try:
+        study_date = date.fromisoformat(study_date).isoformat() if study_date else ""
+    except ValueError:
+        study_date = ""
+    only_available = request.args.get("available", "").strip() == "1"
+    sort = request.args.get("sort", "").strip()
 
     query = """
         SELECT s.*,
@@ -113,7 +123,33 @@ def explore():
     else:
         mode = ""
 
-    query += " ORDER BY s.id DESC"
+    # Filter hanya sesi yang masih memiliki slot kosong
+    if only_available:
+        query += """
+            AND s.status = 'Open'
+            AND (
+                SELECT COUNT(*)
+                FROM participants p
+                WHERE p.session_id = s.id
+            ) < s.capacity
+        """
+
+    # Urutkan sesi belajar
+    if sort == "soonest":
+        query += " ORDER BY datetime(s.schedule) ASC, s.id DESC"
+    elif sort == "spots":
+        query += """
+            ORDER BY (
+                s.capacity - (
+                    SELECT COUNT(*)
+                    FROM participants p
+                    WHERE p.session_id = s.id
+                )
+            ) DESC, s.id DESC
+        """
+    else:
+        sort = ""
+        query += " ORDER BY s.id DESC"
 
     with closing(get_db()) as conn:
         studies = conn.execute(
@@ -126,14 +162,68 @@ def explore():
             )
         }
 
+    # Filter tanggal menggunakan zona waktu WIB
+    if study_date:
+        filtered = []
+
+        for study in studies:
+            try:
+                schedule = parse_schedule(study["schedule"])
+            except (ValueError, TypeError, OverflowError):
+                continue
+
+            if schedule.date().isoformat() == study_date:
+                filtered.append(study)
+
+        studies = filtered
+
+    # Rekomendasi berdasarkan riwayat mata kuliah pengguna
+    recommended_only = request.args.get("recommended") == "1"
+
+    with closing(get_db()) as conn:
+        history = conn.execute("""
+            SELECT DISTINCT s.course
+            FROM study_sessions s
+            WHERE s.creator_id = ? OR EXISTS (
+                SELECT 1 FROM participants p
+                WHERE p.session_id = s.id AND p.user_id = ?
+            )
+        """, (user_id, user_id)).fetchall()
+
+    interests = {
+        row["course"].strip().casefold()
+        for row in history
+    }
+
+    recommended_ids = {
+        study["id"]
+        for study in studies
+        if study["course"].strip().casefold() in interests
+        and study["creator_id"] != user_id
+        and not study["is_joined"]
+        and study["status"] == "Open"
+        and study["participant_count"] < study["capacity"]
+    }
+
+    if recommended_only:
+        studies = [
+            study for study in studies
+            if study["id"] in recommended_ids
+        ]
+
     return render_template(
         "explore.html",
+        recommended_ids=recommended_ids,
+        recommended_only=recommended_only,
+        study_date=study_date,
         saved_only=saved_only,
         saved_ids=saved_ids,
         listing_endpoint="explore.bookmarks" if saved_only else "explore.explore",
         studies=studies,
         search=search,
-        mode=mode
+        mode=mode,
+        only_available=only_available,
+        sort=sort
     )
 
 
@@ -333,4 +423,5 @@ def bookmark_session(session_id):
 
     flash("Sesi berhasil disimpan." if action == "save" else "Bookmark dihapus.", "success")
     endpoint = "explore.bookmarks" if request.form.get("return_to") == "bookmarks" else "explore.explore"
-    return redirect(url_for(endpoint, search=request.form.get("search", ""), mode=request.form.get("mode", "")))
+    return redirect(url_for(endpoint, search=request.form.get("search", ""), mode=request.form.get("mode", ""), study_date=request.form.get("study_date", ""), recommended=request.form.get("recommended", "")))
+
