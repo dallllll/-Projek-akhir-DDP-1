@@ -63,3 +63,12 @@ Pastikan seluruh dependensi sudah terinstal.
 Seluruh 68 pengujian otomatis berhasil tanpa kegagalan
 pada pengujian terakhir. Pengujian perlu dijalankan
 kembali apabila terdapat perubahan kode aplikasi.
+## Updated Testing Coverage
+
+| Test | Jumlah |
+|---|---:|
+| Fitur awal | 68 |
+| Bookmark | 8 |
+| Calendar | 4 |
+| Advanced Explore | 9 |
+| Total | 89 |
