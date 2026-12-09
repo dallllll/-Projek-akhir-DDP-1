@@ -40,6 +40,7 @@ def check_csrf():
 
 
 # Halaman Explore
+@explore_bp.route("/bookmarks", endpoint="bookmarks")
 @explore_bp.route("/explore")
 def explore():
 
@@ -87,7 +88,18 @@ def explore():
         )
     """
 
+    saved_only = request.endpoint == "explore.bookmarks"
     params = [user_id, user_id, user_id]
+
+    if saved_only:
+        # Saved sessions remain visible even after registration closes.
+        query = query[:query.rindex("WHERE (")] + """
+            WHERE EXISTS (
+                SELECT 1 FROM bookmarks b
+                WHERE b.session_id = s.id AND b.user_id = ?
+            )
+        """
+        params = [user_id, user_id]
 
     # Search berdasarkan mata kuliah
     if search:
@@ -136,9 +148,17 @@ def explore():
             query,
             params
         ).fetchall()
+        saved_ids = {
+            row["session_id"] for row in conn.execute(
+                "SELECT session_id FROM bookmarks WHERE user_id = ?", (user_id,)
+            )
+        }
 
     return render_template(
         "explore.html",
+        saved_only=saved_only,
+        saved_ids=saved_ids,
+        listing_endpoint="explore.bookmarks" if saved_only else "explore.explore",
         studies=studies,
         search=search,
         mode=mode,
@@ -313,3 +333,35 @@ def leave_session(session_id):
     )
 
     return redirect(return_target)
+
+
+# Bookmark is personal and never changes participant membership.
+@explore_bp.route("/explore/<int:session_id>/bookmark", methods=["POST"])
+def bookmark_session(session_id):
+    if not session.get("user_id"):
+        return redirect("/")
+    check_csrf()
+    user_id = session["user_id"]
+    action = request.form.get("bookmark_action")
+    if action not in ("save", "remove"):
+        abort(400)
+
+    with closing(get_db()) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if conn.execute("SELECT 1 FROM study_sessions WHERE id = ?", (session_id,)).fetchone() is None:
+            abort(404)
+        if action == "save":
+            conn.execute(
+                "INSERT OR IGNORE INTO bookmarks (user_id, session_id) VALUES (?, ?)",
+                (user_id, session_id)
+            )
+        else:
+            conn.execute(
+                "DELETE FROM bookmarks WHERE user_id = ? AND session_id = ?",
+                (user_id, session_id)
+            )
+
+    flash("Sesi berhasil disimpan." if action == "save" else "Bookmark dihapus.", "success")
+    endpoint = "explore.bookmarks" if request.form.get("return_to") == "bookmarks" else "explore.explore"
+    return redirect(url_for(endpoint, search=request.form.get("search", ""), mode=request.form.get("mode", "")))
+

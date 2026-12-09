@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}
-Explore | StudyBuddy
+{{ 'Bookmarks' if saved_only else 'Explore' }} | StudyBuddy
 {% endblock %}
 
 {% block content %}
@@ -16,7 +16,11 @@ Explore | StudyBuddy
             DISCOVER YOUR COMMUNITY
         </span>
 
-        <h1>Explore Study Sessions</h1>
+        <h1>{{ 'Saved Sessions' if saved_only else 'Explore Study Sessions' }}</h1>
+        <div class="sb-list-tabs">
+            <a href="{{ url_for('explore.explore') }}" {% if not saved_only %}aria-current="page"{% endif %}>Explore</a>
+            <a href="{{ url_for('explore.bookmarks') }}" {% if saved_only %}aria-current="page"{% endif %}>Bookmarks</a>
+        </div>
 
         <p>
             Temukan teman belajar dan mulai
@@ -32,7 +36,7 @@ Explore | StudyBuddy
 
         <form
             method="GET"
-            action="{{ url_for('explore.explore') }}"
+            action="{{ url_for(listing_endpoint) }}"
             class="explore-filter-form"
         >
 
@@ -119,7 +123,7 @@ Explore | StudyBuddy
                 </button>
 
                 <a
-                    href="{{ url_for('explore.explore') }}"
+                    href="{{ url_for(listing_endpoint) }}"
                     class="explore-reset"
                 >
                     Reset
@@ -149,7 +153,7 @@ Explore | StudyBuddy
 
     <section class="explore-results">
 
-        <h2>Available Sessions</h2>
+        <h2>{{ 'Saved Sessions' if saved_only else 'Available Sessions' }}</h2>
 
         <p>{{ studies|length }} sesi ditemukan</p>
 
@@ -164,26 +168,10 @@ Explore | StudyBuddy
 
         <article class="session-card">
 
-            <div class="session-card-top">
-
-                <div class="session-icon">
-
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.7">
-
-                        <path d="M12 7v14"/>
-                        <path d="M3 4c4-1 7 0 9 3
-                                 2-3 5-4 9-3v15
-                                 c-4-1-7 0-9 2
-                                 -2-2-5-3-9-2z"/>
-
-                    </svg>
-
-                </div>
-
-                {% if study.status != "Open" %}
+            <div class="sb-session-head">
+                <h2>{{ study.course }}</h2>
+                <div class="sb-session-badges">
+{% if study.status != "Open" %}
 
                     <span class="session-badge badge-closed">
                         Closed
@@ -202,16 +190,7 @@ Explore | StudyBuddy
                     </span>
 
                 {% endif %}
-
-            </div>
-
-
-            <h2>{{ study.course }}</h2>
-
-
-            <div>
-
-                <span class="session-badge badge-mode">
+<span class="session-badge badge-mode">
                     {{ study.mode }}
                 </span>
 
@@ -222,7 +201,7 @@ Explore | StudyBuddy
                     </span>
 
                 {% endif %}
-
+                </div>
             </div>
 
 
@@ -272,6 +251,8 @@ Explore | StudyBuddy
 
             <!-- PARTICIPANT CAPACITY -->
 
+            <p class="session-description">{{ study.description }}</p>
+
             <div class="capacity-heading">
 
                 <span>Participants</span>
@@ -293,12 +274,21 @@ Explore | StudyBuddy
             </progress>
 
 
-            <p class="session-description">{{ study.description }}</p>
-
-
             <!-- SESSION ACTIONS -->
 
             <div class="session-actions">
+
+                <form method="POST" action="{{ url_for('explore.bookmark_session', session_id=study.id) }}" class="sb-bookmark-form">
+                    <input type="hidden" name="csrf_token" value="{{ session['explore_csrf'] }}">
+                    <input type="hidden" name="bookmark_action" value="{{ 'remove' if study.id in saved_ids else 'save' }}">
+                    <input type="hidden" name="return_to" value="{{ 'bookmarks' if saved_only else 'explore' }}">
+                    <input type="hidden" name="search" value="{{ search }}">
+                    <input type="hidden" name="mode" value="{{ mode }}">
+                    <button type="submit" class="sb-bookmark-button" aria-pressed="{{ 'true' if study.id in saved_ids else 'false' }}" aria-label="{{ 'Hapus bookmark' if study.id in saved_ids else 'Simpan sesi' }}: {{ study.course }}">
+                        <svg viewBox="0 0 24 24" fill="{{ 'currentColor' if study.id in saved_ids else 'none' }}" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+                        {{ 'Saved' if study.id in saved_ids else 'Save' }}
+                    </button>
+                </form>
 
                 {% if study.creator_id == session["user_id"] %}
 
@@ -413,7 +403,7 @@ Explore | StudyBuddy
 
             </div>
 
-            <h3>Tidak ada sesi ditemukan</h3>
+            <h3>{{ 'Belum ada bookmark yang cocok' if saved_only else 'Tidak ada sesi ditemukan' }}</h3>
 
             <p>
                 Coba gunakan kata kunci atau
@@ -421,7 +411,7 @@ Explore | StudyBuddy
             </p>
 
             <a
-                href="{{ url_for('explore.explore') }}"
+                href="{{ url_for(listing_endpoint) }}"
                 class="button"
             >
                 Reset Filter

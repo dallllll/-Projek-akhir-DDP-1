@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Calendar | StudyBuddy{% endblock %}
+
+{% block content %}
+<div class="container sb-calendar">
+
+    <section class="cal-heading">
+        <div>
+            <h1>Study Calendar</h1>
+            <p>Jadwal sesi yang kamu buat atau ikuti, dalam WIB.</p>
+        </div>
+        <a class="button" href="{{ url_for('posts.my_sessions') }}">
+            My Sessions
+        </a>
+    </section>
+
+    <section class="cal-panel">
+
+        <div class="cal-toolbar">
+            <h2>{{ month_label }}</h2>
+
+            <nav aria-label="Pilih bulan">
+                <a href="{{ url_for('posts.study_calendar', month=previous) }}"
+                   aria-label="Bulan sebelumnya">&lsaquo;</a>
+
+                <a href="{{ url_for('posts.study_calendar', month=current) }}">
+                    Bulan ini
+                </a>
+
+                <a href="{{ url_for('posts.study_calendar', month=following) }}"
+                   aria-label="Bulan berikutnya">&rsaquo;</a>
+            </nav>
+        </div>
+
+        <div class="cal-scroll">
+            <table class="cal-grid">
+                <thead>
+                    <tr>
+                        {% for day in ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] %}
+                        <th scope="col">{{ day }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+
+                    {% for week in weeks %}
+                    <tr>
+                        {% for day in week %}
+                        <td {% if day == today_day and day %}class="cal-today"{% endif %}>
+
+                            {% if day %}
+                            <strong>{{ day }}</strong>
+
+                            {% for dt, event in by_day.get(day, []) %}
+                            <a class="cal-event" href="#event-{{ event.id }}">
+                                {{ dt.strftime('%H:%M') }} - {{ event.course }}
+                            </a>
+                            {% endfor %}
+
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="cal-panel cal-agenda">
+
+        <h2>Agenda bulan ini - {{ events|length }} sesi</h2>
+
+        {% for dt, event in events %}
+
+        <article id="event-{{ event.id }}">
+            <time>{{ dt.strftime('%d/%m - %H:%M') }} WIB</time>
+
+            <div>
+                <strong>{{ event.course }}</strong>
+
+                <p>
+                    {{ event.mode }} |
+                    {{ event.status }} |
+                    {{ 'Created' if event.creator_id == session['user_id'] else 'Joined' }}
+                </p>
+            </div>
+        </article>
+
+        {% else %}
+        <p>Belum ada sesi belajar pada bulan ini.</p>
+        {% endfor %}
+
+    </section>
+
+</div>
+{% endblock %}
