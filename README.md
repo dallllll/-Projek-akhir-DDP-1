@@ -40,6 +40,12 @@ StudyBuddy menyediakan tempat terpusat bagi mahasiswa untuk membuat dan menemuka
 | Responsive Design | Tampilan adaptif pada berbagai perangkat |
 | Toast Notification | Notifikasi hasil tindakan |
 | Confirmation Modal | Konfirmasi sebelum tindakan tertentu |
+| Bookmark | Menyimpan sesi secara pribadi tanpa bergabung |
+| Study Calendar | Kalender bulanan dan agenda belajar dalam WIB |
+| Date Filter | Mencari sesi berdasarkan tanggal belajar |
+| Availability Filter | Menampilkan sesi yang masih memiliki kuota |
+| Sorting | Mengurutkan jadwal dan sisa kuota |
+| Recommendations | Rekomendasi berdasarkan riwayat mata kuliah |
 
 ## Teknologi
 
@@ -65,7 +71,7 @@ Program dibagi menjadi beberapa modul menggunakan Blueprint agar kode lebih muda
 
 ### SQLite
 
-SQLite digunakan untuk menyimpan data pengguna, sesi belajar, keanggotaan, dan profil secara persisten.
+SQLite digunakan untuk menyimpan data pengguna, sesi belajar, keanggotaan, profil, dan bookmark secara persisten.
 
 SQLite dipilih karena sederhana dan tidak memerlukan server database terpisah.
 
@@ -100,26 +106,54 @@ flowchart TD
 
 ```text
 -Projek-akhir-DDP-1/
-├── docs/
-├── static/
-├── templates/
-├── app.py
-├── auth.py
-├── database.py
-├── dashboard.py
-├── explore.py
-├── posts.py
-├── study_time.py
-├── test_posts.py
-├── test_explore.py
-├── test_my_sessions.py
-├── test_dashboard.py
-├── test_toasts.py
-├── test_profiles.py
-├── test_study_time.py
-├── requirements.txt
-├── .gitignore
-└── README.md
+|-- .gitignore
+|-- README.md
+|-- app.py
+|-- auth.py
+|-- dashboard.py
+|-- database.py
+|-- docs
+    |-- explore.md
+    |-- session-flow.md
+    |-- testing.md
+    |-- user-guide.md
+|-- explore.py
+|-- posts.py
+|-- requirements.txt
+|-- static
+    |-- campus.css
+    |-- confirm.css
+    |-- confirm.js
+    |-- explore.css
+    |-- location.js
+    |-- posts.css
+    |-- style.css
+    |-- theme.css
+    |-- toast.css
+    |-- toast.js
+    |-- ui.js
+|-- study_time.py
+|-- templates
+    |-- base.html
+    |-- calendar.html
+    |-- create.html
+    |-- edit.html
+    |-- explore.html
+    |-- index.html
+    |-- login.html
+    |-- my_sessions.html
+    |-- profile.html
+|-- test_advanced_explore.py
+|-- test_bookmarks.py
+|-- test_calendar.py
+|-- test_dashboard.py
+|-- test_explore.py
+|-- test_my_sessions.py
+|-- test_posts.py
+|-- test_profiles.py
+|-- test_study_time.py
+|-- test_toasts.py
+|-- wsgi.py
 ```
 
 ## Pembagian Modul
@@ -130,8 +164,8 @@ flowchart TD
 | auth.py | Autentikasi SSO UI |
 | database.py | Koneksi dan struktur database |
 | dashboard.py | Statistik dan jadwal mendatang |
-| explore.py | Pencarian, filter, join, dan leave |
-| posts.py | Pengelolaan sesi dan profil |
+| explore.py | Pencarian, filter, sorting, rekomendasi, bookmark, join, dan leave |
+| posts.py | Pengelolaan sesi, profil, dan kalender |
 | study_time.py | Validasi dan format jadwal WIB |
 | templates/ | Template halaman HTML |
 | static/ | CSS dan JavaScript |
@@ -205,11 +239,13 @@ Untuk menghentikan aplikasi, tekan Ctrl + C.
 4. Bergabung dengan sesi atau buat sesi sendiri.
 5. Kelola sesi melalui My Sessions.
 6. Atur preferensi nama akun melalui Profile.
-7. Logout setelah selesai menggunakan aplikasi.
+7. Simpan sesi menarik melalui Bookmark.
+8. Lihat agenda belajar melalui Calendar.
+9. Logout setelah selesai menggunakan aplikasi.
 
 ## Struktur Database
 
-StudyBuddy menggunakan empat tabel utama:
+StudyBuddy menggunakan lima tabel utama:
 
 | Tabel | Fungsi |
 |---|---|
@@ -217,12 +253,21 @@ StudyBuddy menggunakan empat tabel utama:
 | study_sessions | Menyimpan informasi sesi belajar |
 | participants | Menghubungkan pengguna dengan sesi |
 | user_profiles | Menyimpan nama akun dan pengaturan privasi |
+| bookmarks | Menyimpan sesi favorit pengguna |
 
 Satu pengguna dapat mengikuti beberapa sesi belajar, dan satu sesi dapat memiliki beberapa peserta.
 
 Pembuat sesi otomatis terdaftar sebagai peserta pertama.
 
 Penghapusan sesi juga menghapus data keanggotaan terkait melalui foreign key dengan ON DELETE CASCADE.
+
+## Endpoint Fitur Tambahan
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/bookmarks` | Menampilkan sesi tersimpan |
+| POST | `/explore/<session_id>/bookmark` | Menyimpan atau menghapus bookmark |
+| GET | `/calendar` | Menampilkan kalender pribadi |
 
 ## Validasi dan Keamanan
 
@@ -241,7 +286,7 @@ Secret key, database lokal, dan virtual environment tidak disimpan dalam reposit
 
 ## Pengujian
 
-StudyBuddy memiliki 68 skenario pengujian otomatis.
+StudyBuddy memiliki 89 skenario pengujian otomatis.
 
 | Pengujian | Jumlah | Hasil |
 |---|---:|---|
@@ -252,7 +297,10 @@ StudyBuddy memiliki 68 skenario pengujian otomatis.
 | Toast Notifications | 8 | PASS |
 | Profile | 8 | PASS |
 | Study Time | 7 | PASS |
-| **Total** | **68** | **PASS** |
+| Bookmark | 8 | PASS |
+| Calendar | 4 | PASS |
+| Advanced Explore | 9 | PASS |
+| **Total** | **89** | **PASS** |
 
 Seluruh pengujian otomatis berhasil dijalankan pada pengujian lokal terakhir tanggal 9 Desember 2026.
 
@@ -266,6 +314,9 @@ Untuk menjalankan seluruh test suite:
 .\.venv\Scripts\python.exe test_toasts.py
 .\.venv\Scripts\python.exe test_profiles.py
 .\.venv\Scripts\python.exe test_study_time.py
+.\.venv\Scripts\python.exe test_bookmarks.py
+.\.venv\Scripts\python.exe test_calendar.py
+.\.venv\Scripts\python.exe test_advanced_explore.py
 ```
 
 ## Dokumentasi
@@ -279,9 +330,9 @@ Untuk menjalankan seluruh test suite:
 
 | Anggota | Kontribusi Utama |
 |---|---|
-| Dwisunu Aji | Fondasi Flask, autentikasi SSO, database, dan layout awal |
-| Hana | Explore, pencarian, filter, join, leave, dan dokumentasi |
-| Muh. Asridal Zainal | Create Post, pengelolaan sesi, integrasi, testing, dan finalisasi UI/UX |
+| Dwisunu Aji | Fondasi Flask, SSO UI, database, redesign UI/UX, Bookmark, dan Calendar |
+| Hana | Explore, join, leave, filter tanggal, availability, sorting, rekomendasi, testing, dan dokumentasi |
+| Muh. Asridal Zainal | Create Post, pengelolaan sesi, integrasi, deployment awal, testing, dan finalisasi aplikasi |
 
 Pengembangan dilakukan secara kolaboratif menggunakan Git dan GitHub melalui branch masing-masing anggota.
 
@@ -299,52 +350,3 @@ Pengembangan dilakukan secara kolaboratif menggunakan Git dan GitHub melalui bra
 **StudyBuddy Fasilkom UI**
 
 Proyek Akhir Dasar-Dasar Pemrograman 1
-## Pembaruan UI/UX dan Fitur
-
-### UI/UX
-- Navigasi horizontal dengan desain responsif.
-- Tampilan kartu sesi belajar yang lebih informatif.
-- Menu akun yang terintegrasi dengan profil dan bookmark.
-- Dukungan light mode dan dark mode.
-
-### Personal Bookmark
-Pengguna dapat menyimpan sesi belajar tanpa harus bergabung.
-Bookmark bersifat pribadi dan tersimpan di database SQLite.
-
-### Study Calendar
-Pengguna dapat melihat jadwal sesi yang dibuat maupun diikuti
-melalui kalender bulanan dan daftar agenda dalam zona waktu WIB.
-
-### Komponen Tambahan
-
-| File | Fungsi |
-|---|---|
-| static/campus.css | Desain antarmuka aplikasi |
-| templates/calendar.html | Tampilan kalender belajar |
-| test_bookmarks.py | Pengujian fitur bookmark |
-| test_calendar.py | Pengujian fitur kalender |
-
-### Endpoint Tambahan
-
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | /bookmarks | Menampilkan sesi tersimpan |
-| POST | /explore/<session_id>/bookmark | Menyimpan atau menghapus bookmark |
-| GET | /calendar | Menampilkan kalender pribadi |
-
-### Pengujian Tambahan
-
-- Pengujian sebelumnya: 68 skenario.
-- Bookmark: 8 skenario.
-- Calendar: 4 skenario.
-- Total: 80 skenario pengujian.
-
-## Advanced Explore Features
-
-- Filter tanggal belajar dalam WIB.
-- Filter ketersediaan kuota.
-- Sorting berdasarkan jadwal terdekat dan sisa kuota.
-- Rekomendasi berdasarkan riwayat mata kuliah pengguna.
-- Kombinasi pencarian dan filter.
-
-Fitur tambahan diuji melalui test_advanced_explore.py dengan 9 skenario pengujian.
